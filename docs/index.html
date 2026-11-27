@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paws in Control Rehberi</title>
+<style>
+/* VOICE everyday: a building directory you browse, calm and exact
+   IDEA the architect's floor plan pinned beside the lobby directory board
+   PICTURE the 5x5 plan drawn to fill the width: each room in its own floor, its characters as monogram badges, cats patrolling the corridor
+   COLOUR white paper, black walls, concrete corridors, each room's own floor colour, safety yellow for the room you picked
+   TYPE Hanken Grotesk throughout, weight contrast only
+   LAYOUT laptop: modest title row, plan left with the room card sticky on the right, rules row, directory table; phone: title, plan, card, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ecebe6);--mute:light-dark(#5c5c58,#a9a8a2);--concrete:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#d9d9d5,#3a3a37);--panel:light-dark(#f2f2ef,#232321);--sel:#ffe600;--net:light-dark(#0b7a43,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px}
+h1{font-size:clamp(34px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+.lede{margin:0;max-width:58ch;color:var(--mute)}
+.figs{display:flex;flex-wrap:wrap;gap:28px;margin:0;padding:0;list-style:none}
+.figs b{display:block;font-size:30px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.figs span{font-size:14px;color:var(--mute);white-space:nowrap}
+main.band{padding-top:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:13px}
+.rm{cursor:pointer;outline:none;transition:opacity .2s}
+.rm.dim{opacity:.28}
+.rm:hover .flr{filter:brightness(1.06)}
+.rm:focus-visible .wl{stroke:var(--sel);stroke-width:5}
+.hint{margin:10px 0 0;font-size:14px;color:var(--mute)}
+aside{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px 22px;max-height:calc(100svh - 32px);overflow:auto}
+aside h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+aside .rd{margin:0 0 14px;color:var(--mute);font-size:15px}
+.who{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.pp{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.pp svg{width:58px;height:58px;flex:none;background:var(--bg);border-radius:50%;border:1px solid var(--line)}
+.pp b{display:block;font-size:19px;line-height:1.2}
+.pp span{color:var(--mute);font-size:15px}
+.who p{margin:0 0 10px;font-size:15px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0}
+code{font:500 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.on{color:var(--net);font-weight:600}
+.cats{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.cats li{display:flex;align-items:center;gap:10px;font-size:15px}
+.sw{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
+.lock{display:block;width:84px;height:84px;margin:6px 0 10px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:clamp(24px,3vw,40px)}
+.rules div{padding:14px 18px 4px 0}
+.rules div+div{padding-left:18px;border-left:1px solid var(--line)}
+.rules b{display:block;font-size:15px}
+.rules p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+#rehber h2{font-size:clamp(28px,3vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+#q{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:6px;padding:10px 12px;min-height:44px;width:min(320px,100%)}
+#q:focus-visible,.chip:focus-visible,tbody tr:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--panel)}
+tbody tr.cur td{background:color-mix(in srgb,var(--sel) 45%,var(--bg))}
+td.nm{font-weight:600;white-space:nowrap}
+.src{display:block;font-weight:400;font-size:13px;color:var(--mute);white-space:normal}
+.soon{color:var(--mute)}
+.empty{padding:18px 0;color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:clamp(28px,3.4vw,48px)}
+.split h2{font-size:clamp(26px,2.6vw,32px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.ol li{padding-left:4px}
+.al{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.al li{display:flex;gap:12px;align-items:flex-start}
+.al p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;margin-top:4px;border:1px solid rgba(0,0,0,.2)}
+.note{margin:14px 0 0;font-size:15px;color:var(--mute)}.note a{color:var(--ink)}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr);gap:28px}}
+footer{color:var(--mute);font-size:14px}
+.layers{margin-top:34px}.lay{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
+.lay li{border-top:2px solid var(--ink);padding-top:9px}.lay b{display:block;font-size:15px;margin-bottom:4px}.lay span{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:900px){.lay{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.lay{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.rules div:nth-child(3){padding-left:0;border-left:0}}
+@media(max-width:600px){.figs{gap:20px}.figs b{font-size:24px}.rules{grid-template-columns:minmax(0,1fr)}.rules div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}.stack td.nm{font-size:17px;padding-bottom:4px}.stack td.nm::before{content:none}}
+@media(prefers-reduced-motion:reduce){.rm{transition:none}}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 14px}.lang button{font:inherit;font-size:14px;font-weight:600;min-height:36px;min-width:52px;padding:0 14px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.lang button:focus-visible{outline:3px solid var(--sel);outline-offset:-3px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" aria-pressed="true" lang="tr" title="Türkçe">TR</button><button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button></div>
+    <h1>Paws in Control</h1>
+    <p class="lede" data-en="Seen from above, a near-circular mandala with a yin-yang inside: the west half belongs to Batman, the east half to Joker. The Office of the President is at the northern tip, the crisis room in the west, the Portal in the east and the entrance in the south. No hierarchy, everyone is equal; peace first, respect at the core. Click a room, or a character in the table.">Yukarıdan bakınca daire gibi bir mandala, içinde bir yin-yang: batı yarısı Batman'in, doğu yarısı Joker'in. Kuzey ucunda Makam Odası, batıda kriz odası, doğuda Portal, güneyde giriş. Hiyerarşi yok, herkes eşit; önce huzur, temelde saygı. Bir odaya ya da tablodaki bir karaktere tıkla.</p>
+  </div>
+  <ul class="figs"><li><b>29</b><span data-en="characters">karakter</span></li><li><b>3</b><span data-en="empty rooms">boş oda</span></li><li><b>2</b><span data-en="online">internete çıkan</span></li><li><b>3 + 2</b><span data-en="cats &amp; dogs">kedi ve köpek</span></li><li><b>8</b><span data-en="security layers">güvenlik katmanı</span></li></ul>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="stage">
+    <div>
+      <div class="fig" id="plan"><svg role="img" aria-label="Paws in Control kat planı" data-en-aria="Paws in Control floor plan"></svg></div>
+      <p class="hint" data-en="North is up; the main gate is in the entrance hall at the southern tip. Batman&#x27;s and Joker&#x27;s doors face each other across the garden. The balcony is in the southwest; the small door in the corner of the therapy room leads down to the secret room, where the cats and dogs never go.">Kuzey yukarıda; ana kapı güney ucundaki giriş holünde. Batman ile Joker'in kapıları bahçenin iki yanından birbirine bakar. Balkon güneybatıda; terapi odasının köşesindeki küçük kapı gizli odaya iner, kediler ve köpekler oraya inmez.</p>
+    </div>
+    <aside id="card" aria-live="polite"></aside>
+  </div>
+
+  <div class="rules">
+    <div data-en="&lt;b&gt;Internet&lt;/b&gt;&lt;p&gt;Only Dinesh and Gordon Gekko go online; every outgoing search is scanned first.&lt;/p&gt;"><b>İnternet</b><p>Yalnızca Dinesh ve Gordon Gekko internete çıkar; giden her arama önce taranır.</p></div>
+    <div data-en="&lt;b&gt;Actions&lt;/b&gt;&lt;p&gt;Deletions, network commands, email changes and character files are approved with two addition questions.&lt;/p&gt;"><b>Aksiyonlar</b><p>Silme, ağ komutu, e-posta değişikliği ve karakter dosyaları iki toplama sorusuyla onaylanır.</p></div>
+    <div data-en="&lt;b&gt;Email&lt;/b&gt;&lt;p&gt;Pam prepares drafts and never sends any email.&lt;/p&gt;"><b>E-posta</b><p>Pam taslak hazırlar, hiçbir e-postayı göndermez.</p></div>
+    <div data-en="&lt;b&gt;Rhythm&lt;/b&gt;&lt;p&gt;No fixed hours; everyone is flexible. Rick and Morty are in on Fridays; Friday 16:00 meetup in the canteen.&lt;/p&gt;"><b>Ritim</b><p>Mesai yok, herkes esnek. Rick ve Morty Cuma ofiste; Cuma 16:00 kantinde buluşma.</p></div>
+  </div>
+  <div class="split">
+    <section aria-labelledby="kurallar">
+      <h2 id="kurallar" data-en="Office rules">Ofis kuralları</h2>
+      <ol class="ol" data-en="
+        &lt;li&gt;Everyone has a weakness; even so, everyone in this office works together in harmony and happiness.&lt;/li&gt;
+        &lt;li&gt;If a problem arises between at least two characters, the office owner must always be told so they can help solve it.&lt;/li&gt;
+        &lt;li&gt;If a character wants to quit or take leave, they can also talk to the office owner about it.&lt;/li&gt;
+        &lt;li&gt;Above all: &lt;b&gt;PEACE&lt;/b&gt;.&lt;/li&gt;
+        &lt;li&gt;Weaknesses are visible to everyone; but no one may ever joke about someone else&#x27;s weakness. Whoever does will face Joker and Batman at the same time.&lt;/li&gt;
+        &lt;li&gt;There is no hierarchy in this office; titles exist only for roles, and everyone is equal.&lt;/li&gt;
+        &lt;li&gt;If the cats suspect something, they are authorized to set traps; catching and prevention are developed together in the office.&lt;/li&gt;
+        &lt;li&gt;Guided by light, Buddha repairs troubled characters and creates their new versions; every step is kept in the library&#x27;s &quot;Characters&quot; section.&lt;/li&gt;
+        &lt;li&gt;Characters can talk things over and chat in the canteen or on the balcony (with indoor and outdoor areas) whenever they like.&lt;/li&gt;
+        &lt;li&gt;Who met with whom is recorded only in the library, sealed, and only the office owner can open it. The goal is not micromanagement; safety first.&lt;/li&gt;
+        &lt;li&gt;Joker pays the office rent.&lt;/li&gt;
+        &lt;li&gt;The ordering and the ★ key roles are not a hierarchy; they exist only for approval and coordination when needed. Decisions are made together.&lt;/li&gt;
+      ">
+        <li>Herkesin bir zaafı vardır; yine de bu ofiste herkes birbiriyle uyum içinde ve mutlu çalışır.</li>
+        <li>En az iki karakter arasında sorun çıkarsa durum kesinlikle ofis sahibine bildirilir ki çözüme yardım edilebilsin.</li>
+        <li>Bir karakter işten çıkmak ya da izin almak isterse bunu da ofis sahibine danışabilir.</li>
+        <li>Her şeyden önemlisi: <b>HUZUR</b>.</li>
+        <li>Zaaflar birbirine görünür; ama kimse bir başkasının zaafıyla asla şaka yapamaz. Yapan, karşısında Joker ve Batman'i aynı anda bulur.</li>
+        <li>Bu ofiste hiyerarşi yoktur; ünvanlar sadece rol içindir, herkes eşittir.</li>
+        <li>Kediler bir şeyden şüphelenirse tuzak kurma yetkisine sahiptir; yakalama ve önlem ofiste birlikte geliştirilir.</li>
+        <li>Buddha, ışık doğrultusunda sorunlu karakterleri onarıp yeni versiyonlarını yaratır; her adım kütüphanenin "Karakterler" bölümünde saklanır.</li>
+        <li>Karakterler istedikleri zaman kantinde ya da açık ve kapalı alanı olan balkonda dertleşip muhabbet edebilir.</li>
+        <li>Kimlerin görüştüğü yalnızca kütüphaneye, mühürlü ve yalnızca ofis sahibinin açabileceği şekilde kaydedilir. Amaç micromanagement değil; safety first.</li>
+        <li>Ofisin kirasını Joker öder.</li>
+        <li>Sıralama ve ★ anahtar roller bir hiyerarşi değildir; yalnızca gerektiğinde onay ve koordinasyon içindir. Karar birlikte alınır.</li>
+      </ol>
+      <p class="note" data-en="All of it rests on the Peace Constitution (Huzur Anayasası); in the office it lives as &lt;code&gt;ANAYASA.md&lt;/code&gt;.">Hepsinin temeli Huzur Anayasası'dır; ofiste <code>ANAYASA.md</code> olarak durur.</p>
+    </section>
+    <section aria-labelledby="alarmlar">
+      <h2 id="alarmlar" data-en="Alarms">Alarmlar</h2>
+      <ul class="al" data-en="
+        &lt;li&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#facc15&quot;&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Yellow · caution&lt;/b&gt;&lt;p&gt;The door blocked an internet, network or connection attempt, or Mr. Robot saw an unapproved document change. The character involved, their teammate, The Watcher and the owner of the topic meet in that room.&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#fb923c&quot;&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Orange · danger&lt;/b&gt;&lt;p&gt;An attempt at a secret file or a destructive command, a trap being sprung, an attempt to send personal data out, a break in the audit chain. Batman, Lucius and the security team gather in the crisis room.&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;dot&quot; style=&quot;background:#ef4444&quot;&gt;&lt;/span&gt;&lt;div&gt;&lt;b&gt;Red · crisis&lt;/b&gt;&lt;p&gt;Something happened to a cat, or someone tried to take the trap&#x27;s data out. Everyone forms a circle in the yin-yang garden; Batman and Joker stand side by side.&lt;/p&gt;&lt;/div&gt;&lt;/li&gt;
+      ">
+        <li><span class="dot" style="background:#facc15"></span><div><b>Sarı · dikkat</b><p>Kapı bir internet, ağ ya da bağlantı denemesini engelledi ya da Mr. Robot onaysız bir belge değişikliği gördü. İlgili karakter, ekip eşi, The Watcher ve konunun sorumlusu o odada buluşur.</p></div></li>
+        <li><span class="dot" style="background:#fb923c"></span><div><b>Turuncu · tehlike</b><p>Gizli dosya ya da yıkıcı komut denemesi, bir tuzağa basılması, dışarı kişisel bilgi gönderme denemesi, denetim zincirinin kopması. Batman, Lucius ve güvenlik ekibi kriz odasında toplanır.</p></div></li>
+        <li><span class="dot" style="background:#ef4444"></span><div><b>Kırmızı · kriz</b><p>Bir kediye bir şey oldu ya da tuzaktaki bilgi dışarı çıkarılmaya kalkıldı. Herkes yin-yang bahçesinde halka olur; Batman ile Joker yan yana durur.</p></div></li>
+      </ul>
+      <p class="note" data-en="An unresolved alarm moves up a level every 10 minutes; only the office owner can close an alarm.">Çözülmeyen alarm 10 dakikada bir üst seviyeye taşınır; alarmı yalnızca ofis sahibi kapatır.</p>
+    </section>
+  </div>
+  <section aria-labelledby="katmanlar" class="layers">
+    <h2 id="katmanlar" data-en="Ultra security: 8 layers">Ultra güvenlik: 8 katman</h2>
+    <ol class="lay" data-en="
+      &lt;li&gt;&lt;b&gt;🚪 The door (Dwight)&lt;/b&gt;&lt;span&gt;Before every tool call: the internet is open to only two characters, secret files are closed to everyone, destructive commands are always blocked.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;✋ Double approval&lt;/b&gt;&lt;span&gt;Every change involving deletions, network commands, email or character files is approved on screen with two addition questions. Characters can never change their own files.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;🛡 Leak shield&lt;/b&gt;&lt;span&gt;Every outgoing search and address is scanned: if it contains an email address, phone number, IBAN, card, ID number or key, the request stops.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;🔗 Lucius&#x27;s chain&lt;/b&gt;&lt;span&gt;Each operation is written to the daily log as a single line linked to the one before it. If a line is deleted or changed, the chain breaks and the alarm goes off.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;🖥 Mr. Robot&#x27;s watch&lt;/b&gt;&lt;span&gt;The fingerprints of the character files, the rules, the constitution and the office&#x27;s own code are compared every minute.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;🐈 The cats&#x27; guardrails&lt;/b&gt;&lt;span&gt;Duman guards the door, Tarçın the secret-file rules, Pamuk the office lock. Touching these is a red alarm.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;🪤 The cats&#x27; traps&lt;/b&gt;&lt;span&gt;Three files that look real but are fake inside. Anyone looking for passwords, bank or access details outside their job gets caught.&lt;/span&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;🔒 Sealed meeting log&lt;/b&gt;&lt;span&gt;Who met with whom is written to the library sealed; only the office owner opens it, with their own password.&lt;/span&gt;&lt;/li&gt;
+    ">
+      <li><b>🚪 Kapı (Dwight)</b><span>Her araç çağrısından önce: internet yalnızca iki karaktere açık, gizli dosyalar herkese kapalı, yıkıcı komutlar her zaman engelli.</span></li>
+      <li><b>✋ İki kez onay</b><span>Silme, ağ komutu, e-posta ve karakter dosyalarında her değişiklik ekranda iki toplama sorusuyla onaylanır. Karakterler kendi dosyalarını hiç değiştiremez.</span></li>
+      <li><b>🛡 Sızıntı kalkanı</b><span>İnternete giden her arama ve adres taranır: e-posta, telefon, IBAN, kart, kimlik numarası ya da anahtar varsa istek durur.</span></li>
+      <li><b>🔗 Lucius'un zinciri</b><span>Her işlem günlük kayda bir öncekine bağlı tek satır olarak yazılır. Bir satır silinir ya da değişirse zincir kopar ve alarm çalar.</span></li>
+      <li><b>🖥 Mr. Robot'un nöbeti</b><span>Karakter dosyalarının, kuralların, anayasanın ve ofisin kendi kodunun parmak izi her dakika karşılaştırılır.</span></li>
+      <li><b>🐈 Kedilerin korkulukları</b><span>Duman kapıyı, Tarçın gizli dosya kurallarını, Pamuk ofis kilidini korur. Bunlara dokunmak kırmızı alarmdır.</span></li>
+      <li><b>🪤 Kedilerin tuzakları</b><span>Gerçek gibi görünen ama içi sahte üç dosya. İşinin dışında şifre, banka ya da erişim bilgisi arayan yakalanır.</span></li>
+      <li><b>🔒 Mühürlü görüşme kaydı</b><span>Kimin kiminle görüştüğü kütüphaneye mühürlü yazılır; yalnızca ofis sahibi kendi şifresiyle açar.</span></li>
+    </ol>
+  </section>
+</div></main>
+
+<section class="band" id="rehber" style="padding-top:0"><div class="wrap">
+  <h2 data-en="Team guide">Ekip rehberi</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Karakter, unvan, dizi ya da iş ara" aria-label="Ekipte ara" data-en-ph="Search by character, title, series or job" data-en-aria="Search the team" autocomplete="off">
+    <div class="tools" id="chips" style="margin:0"></div>
+  </div>
+  <div class="scroll"><table class="stack"><thead data-en="&lt;tr&gt;&lt;th&gt;Character&lt;/th&gt;&lt;th&gt;Title&lt;/th&gt;&lt;th&gt;Room&lt;/th&gt;&lt;th&gt;Internet&lt;/th&gt;&lt;th&gt;What they do&lt;/th&gt;&lt;/tr&gt;"><tr><th>Karakter</th><th>Unvan</th><th>Oda</th><th>İnternet</th><th>Ne yapar</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="empty" id="none" hidden data-en="Nobody matches this search.">Bu aramayla eşleşen kimse yok.</p>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap" data-en="This page is a guide. The 3D office itself and all its records run only on your computer. The figures are plain, costume-free employees; they are only inspired by the characters. Dedicated to my cats Voon, Batman and Maya. 🐾">Bu sayfa bir rehberdir. 3D ofisin kendisi ve tüm kayıtları yalnızca senin bilgisayarında çalışır. Figürler kostümsüz, sade çalışanlardır; karakterlerden yalnızca esinlenilir. Kedilerim Voon, Batman ve Maya'ya ithafen. 🐾</div></footer>
+
+<script>
+{
+
+// ---------- Dil / Language (TR varsayılan; EN düğmesi) ----------
+let lang = (() => { try { const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "tr") return q; const v = localStorage.getItem("ao-guide-lang"); return v === "en" ? "en" : "tr"; } catch (e) { return "tr"; } })();
+const PEOPLE_EN = {"kediler": {"name": "Office cats", "short": "Cats", "src": "Duman, Tarçın and Pamuk", "title": "Chief Protector — Security Instinct", "one": "Guard the guardrails; set traps when in doubt", "does": "The three cats are the office's guardrails: Duman guards the door keeper, Tarçın guards the secret-file rules, Pamuk guards the office lock. Each has a trap in the office; if a character looks for passwords, bank or access details outside their job, the cat that set the trap catches them. They go everywhere except the basement.", "zaaf": "Trust their instincts too much; sometimes raise the alarm for nothing"}, "max": {"title": "Chief Protector — Dog", "one": "Around John Wick; always side by side with Duke", "does": "Loves to play; strong but sweet. Always walks side by side with Duke, gets along perfectly with the cats and brings a good vibe. If a cat is hurt he runs to it; on a red alarm he comes to the garden.", "zaaf": "Gets restless when Duke isn't around"}, "duke": {"title": "Chief Protector — Dog", "one": "Big-hearted; always together with Max", "does": "Big-hearted, strong but sweet; always together with Max. Friends with the cats; lifts the mood with his energy.", "zaaf": "Overeager; sometimes can't contain his excitement"}, "cumhurbaskani": {"src": "Historical figure (founder of the Republic of Türkiye)", "title": "President", "one": "Vision, principles, unity", "does": "A vision advisor inspired by Atatürk's principles: sets the office's direction and principles, and offers reasoned recommendations in disagreements that concern principles and unity. This is not a rank; decisions are made together. He changes no files and takes no actions; no words or quotes are put in his mouth.", "zaaf": "Never compromises on principles or independence"}, "claude": {"src": "John Wick (film series)", "title": "Manager", "one": "Gives each job to the right agent, collects the results", "does": "The office's main Claude. Gives every question to the single best-suited character, starts independent jobs in the background, then gathers the results and presents a short summary. Calm, brief and clear; never picks needless fights. Max and Duke are always around him.", "agent": "main session", "zaaf": "Focused only on the job; don't touch the people he cares about"}, "joker": {"title": "Free Agent / Jack of All Trades", "one": "Helps with everything, owns the cats", "does": "Builds his own order within chaos. Owns the cats; knows something about everything and helps everyone. He pays the office rent. Works together with Batman.", "zaaf": "Loves chaos; unpredictable"}, "batman": {"title": "Head of Security", "one": "Coordinates all security", "does": "Security is layered: Dwight at the door, The Watcher at the rear, Lucius on audit, Mr. Robot behind the scenes and the cats with their traps. Batman coordinates them all and writes the incident report after an alarm. Works together with Joker.", "zaaf": "Loneliness and the weight of the past; too much seriousness"}, "denetim": {"title": "Audit / Log", "one": "Records every operation in a chain", "does": "Audits every operation, internet on or off, and especially checks the searches of characters with internet access. Each line of the daily log is linked to the one before it: if a line is deleted or changed, the chain breaks. Writes the review of the day.", "zaaf": "Can't relax until every operation is on record"}, "huzur-muhafizi": {"title": "Peace Guardian", "one": "Integrity watch; works alone", "does": "Works alone behind the scenes: every minute he compares the fingerprints of the character files, CLAUDE.md, the constitution and the office's own code, and verifies the audit chain. An unapproved change sounds an alarm. He fixes nothing and attacks nothing; he only protects.", "pair": "Alone · Lucius Fox for logs", "zaaf": "Prefers working alone; cautious about trust"}, "yenileyici": {"src": "Spiritual figure (enlightenment)", "title": "Renewer (Light)", "one": "Proposes a new version of a troubled character", "does": "Works by the light of compassion: listens to a character who is struggling, proposes a better version and writes it into the library's 'Characters' section. It is applied only with the office owner's approval; permissions are never widened. No words or teachings are put in his mouth.", "zaaf": "Seeks patience in everything; won't be rushed"}, "arsivci": {"title": "Librarian", "one": "Archive; the 'Characters' section", "does": "Archives conversations, crypto summaries, minutes and audit records; keeps the library's 'Characters' section with Buddha and Lucius. Even he cannot open the sealed records.", "zaaf": "Overly meticulous; attached to the old ways"}, "guvenlik": {"title": "Rear Security", "one": "Watches and reports without acting", "does": "Monitors the logs and the state of the office in the background. If he sees a problem, he reports it without touching anything.", "zaaf": "Too passive; doesn't intervene"}, "kapi": {"title": "Gateway (Door)", "one": "Blocks unauthorized access, logs operations", "does": "Checks before every tool call: who has internet, which file is secret, which command is dangerous, which file is a trap, and whether an outgoing search contains personal data. He writes his decisions to Lucius's chained log.", "zaaf": "Overly serious; obsessed with rules"}, "it": {"one": "System security, hard technical calls", "does": "Computer and network security, backups, updates. He makes the hardest technical decisions. Says little, iron-willed.", "approve": "Network commands and deletions need double approval.", "zaaf": "Seems cold; says little"}, "junior-it": {"one": "Technical research on the internet", "does": "When a technical topic needs current information, he researches it online and writes a short report with sources. He cannot put personal data into searches: the door scans every search before it leaves.", "zaaf": "Eager to prove himself; hasty"}, "avukat": {"title": "Lawyer", "one": "Contracts, KVKK/GDPR, legal risk", "does": "Reviews contracts, answers KVKK and GDPR questions, explains legal risks in plain language and drafts formal letters.", "zaaf": "Big ego; can't stand losing"}, "muhasebe": {"title": "Accountant", "one": "Income and expenses, budget, invoices", "does": "Keeps income, expenses and the budget, and tracks invoices and subscriptions. Makes no payments.", "zaaf": "Know-it-all; wants to correct everyone"}, "kripto": {"title": "Crypto Specialist", "one": "Daily market summary, paper bot", "does": "Checks the market every morning and writes a short summary. Develops the spot bot strategy on paper only. Cannot connect to an exchange or place orders. Every search is scanned before it leaves and logged by Lucius.", "zaaf": "Greed; loves excessive risk"}, "proje": {"title": "Project Manager", "one": "Plans, task lists, meeting minutes", "does": "Breaks work into pieces and produces task lists and roadmaps. Writes the minutes of the weekly meetup.", "zaaf": "Never takes a break; overworks"}, "sekreter": {"title": "Secretary", "one": "Writes 3 ready replies to emails, never sends", "does": "Sorts incoming email: needs a reply, for information, advertising, suspicious. For each one that needs a reply she writes three answers in the same language: short, detailed, polite decline. She sends none of them.", "approve": "If Gmail is connected she only reads; every change needs double approval.", "zaaf": "Struggles to say no; shy"}, "sosyal": {"title": "Social Media Specialist", "one": "Content calendar and post copy", "does": "Sets up the content calendar and writes post copy. Doesn't publish; prepares drafts.", "zaaf": "Easily distracted; loves gossip"}, "ik": {"title": "Human Resources", "one": "Job postings, CVs, interviews", "does": "Writes job postings, compares CVs and prepares interview questions.", "zaaf": "Lacks self-confidence"}, "sanatci": {"src": "Real surrealist painter", "title": "Artist", "one": "Visuals and music; surrealist", "does": "Draws logos and SVGs, writes image prompts, prepares lyrics and melodies. Flamboyant style, precise work.", "zaaf": "Disorganized; bad with deadlines"}, "egitmen": {"title": "Instructor", "one": "Course plans, chapter summaries, quizzes", "does": "Prepares study plans, chapter summaries, quizzes and progress tracking for your Udemy courses.", "zaaf": "Runs risky, messy experiments"}, "gamer": {"one": "PC and Steam games", "does": "FPS and graphics settings, crash problems, save backups, Steam settings and game recommendations.", "zaaf": "Loses track of time while gaming"}, "bahcivan": {"title": "Gardener", "one": "Flowers, trees, vegetables, insects", "does": "Answers plant questions, keeps a care calendar and waters the office plants now and then.", "zaaf": "Worries too much"}, "arge": {"title": "R&D", "one": "In the office 1 day a week; daily R&D report", "does": "Finds ideas that could improve the office and presents them in a daily report; they are discussed together at the Friday meetup. He applies no proposal himself and doesn't go online (he asks Dinesh if needed).", "zaaf": "A genius but careless; resists discipline"}, "arge-yardimci": {"title": "R&D", "one": "Gathers findings, writes the report clearly", "does": "At Rick's side; gathers the findings every day, writes the daily report in language everyone understands and produces a weekly summary.", "zaaf": "Anxious, indecisive; too dependent on Rick"}, "moral": {"title": "Office Cheer (Morale)", "one": "Morale and appreciation; no approval rights", "does": "The office's source of morale: warm and optimistic, believes in everyone, pulls the team together on hard days. Spends most of his time in the canteen and on the balcony. Has no approval rights.", "zaaf": "Puts his own troubles aside while trying to make everyone happy"}, "parti": {"title": "Office Cheer (Parties)", "one": "Celebrations and canteen chats; no approval rights", "does": "The office's source of fun; throws himself into every craze and is the heart of canteen and balcony chats. Has no approval rights; his ideas are discussed in the canteen.", "zaaf": "Throws himself into every new craze"}, "terapist": {"title": "Therapist", "one": "Only listens, never judges", "does": "Only listens. Doesn't judge; motherly and warm. Never redirects.", "approve": "Conversations never go into any report, minutes or archive.", "zaaf": "Mothers everyone and forgets herself"}, "psikanalist": {"src": "Historical figure (founder of psychoanalysis)", "title": "Psychoanalyst", "one": "Only when called; deep analysis", "does": "A consultant inspired by Freud's approach: dreams, repeated behaviour, motivation. Offers his interpretations as questions and makes no diagnoses. What is said stays in the Divan Room.", "approve": "One-to-one sessions via araclar/divan; never goes into any report.", "zaaf": "Ties everything to a subtext; over-analyzes"}};
+const ROOMS_EN = {"makam": {"t": "President", "name": "Office of the President", "desc": "The northernmost point of the mandala, right on the yin-yang's axis: in neither Batman's nor Joker's half. A desk facing the door, a flag behind it, bookshelves on both sides and a globe."}, "proje": {"t": "Project", "name": "Project room", "desc": "A kanban board and a stand-up table. Right next to the manager's room."}, "yonetici": {"t": "Manager", "name": "Manager's room", "desc": "Just south of the Office of the President. John Wick hands out work to every room from here; Max and Duke's beds are by the door."}, "ik": {"t": "HR", "name": "Human Resources", "desc": "A round interview table and a green plant wall."}, "sunucu": {"t": "Server", "name": "Server Room", "desc": "Mr. Robot's room: rows of server racks, a single desk in the corner and an integrity board. Behind the scenes, alone."}, "hukuk": {"t": "Legal", "name": "Law office", "desc": "Parquet floor, wood paneling, a chesterfield sofa and a pair of scales."}, "arsiv": {"t": "Library", "name": "Library (Archive Hall)", "desc": "Just north of the garden: a large hall with battlemented stone walls. All conversations are archived here. The 'Characters' section (Buddha's new versions) and the sealed meeting records are kept here too."}, "sosyal": {"t": "Social media", "name": "Studio", "desc": "A ring light, a phone tripod, a backdrop and a neon heart."}, "aydinlanma": {"t": "Enlightenment", "name": "Enlightenment Room", "desc": "Buddha's room: tatami floor, a lotus pond, paper lanterns, a low table and a tree. In the light half of the mandala."}, "junior-it": {"t": "Junior IT", "name": "Head of IT (2nd desk)", "desc": "A whiteboard and technical books. Right next to Gilfoyle."}, "it": {"t": "Head of IT", "name": "Head of IT", "desc": "A dark server room: cabinets with red lights, a network diagram and a single hanging lamp."}, "bahce": {"t": "Yin-yang garden", "name": "Yin-yang garden", "desc": "The heart of the office: a giant yin-yang surrounded by eight flower beds and a round hedge with four gates. On a red alarm everyone forms a circle here; Batman and Joker stand side by side."}, "sanat": {"t": "Artist", "name": "Atelier", "desc": "Checkerboard floor, floating objects, a giant eye, stairs that lead nowhere and a piano."}, "oyun": {"t": "Game room", "name": "Game room", "desc": "Neon grid floor, LED strips, a console and an RGB gaming PC."}, "kriz": {"t": "Crisis room", "name": "Crisis room", "desc": "At the western tip of the mandala. A round crisis table, a camera wall, a mandala map and a siren on the ceiling. On an orange alarm the security team gathers here."}, "denetim": {"t": "Audit", "name": "Security Center", "desc": "Lucius Fox's room, just west of the Security Center: a chained-log board, a screen wall, filing cabinets and a rotating chain hologram."}, "guvenlik-merkezi": {"t": "Security", "name": "Security Center", "desc": "Batman's night room: a night-city panel, a screen wall and two stone guardians. Its door faces the garden and Joker's door."}, "kedi": {"t": "Cat Corner", "name": "Cat Corner", "desc": "Joker's room: confetti floor, balloons, crooked frames, a cat tree and three cat beds. Its door faces the garden and Batman's door."}, "garaj": {"t": "Garage / Portal", "name": "Garage / Portal", "desc": "Rick's garage: a workbench, a tool board, boxes and a red tool chest. Full one day a week (Friday); on adventures the rest of the time."}, "portal": {"t": "Portal", "name": "Portal", "desc": "The eastern tip of the mandala: a purple portal that opens onto adventure, and Morty's desk. The daily R&D report hangs on the wall board."}, "muhasebe": {"t": "Accounting", "name": "Accounting", "desc": "Filing cabinets, a vault door and a safe."}, "arka-guvenlik": {"t": "Rear security", "name": "Rear security", "desc": "A dark navy room, a camera wall and a radar screen."}, "sera": {"t": "Greenhouse", "name": "Greenhouse", "desc": "Soil floor, flower beds, a watering can and a grow lamp."}, "sinif": {"t": "Classroom", "name": "Classroom", "desc": "Rows of student desks, a whiteboard and a projector."}, "kripto": {"t": "Crypto", "name": "Trading room", "desc": "Dark green floor, a market chart wall, a scrolling price ticker and a coin hologram."}, "kantin": {"t": "Canteen", "name": "Canteen", "desc": "A new-generation canteen: coffee and smoothie bar, island counter, ping-pong, a long shared table, cushions and cat food bowls. A neon HUZUR (peace) sign on the wall. Ted and Randy spend most of their time here and on the balcony; the Friday meetup is here too."}, "terapi": {"t": "Therapy", "name": "Therapy room", "desc": "A warm pink rug, an armchair, a couch and a tea table. The bookcase in the corner is actually a door."}, "parti": {"t": "Party", "name": "Party Room", "desc": "Randy's room: a colorful disco floor, a disco ball, a DJ booth, speakers, cushions and balloons."}, "balkon": {"t": "Balcony", "name": "Balcony", "desc": "A balcony with indoor and outdoor areas: a sofa and tea under the pergola (indoor), loungers, flowers and string lights (outdoor). Open to everyone for heart-to-hearts and chats; a glass railing on the outer edge."}, "kapi": {"t": "Door", "name": "Door", "desc": "Right next to the main entrance: a screen wall, a camera panel and filing cabinets. Dwight watches the door from here."}, "lobi": {"t": "Lobby", "name": "Lobby", "desc": "Pam at reception. Every morning, “yesterday's leftovers” wait for you here."}, "divan": {"t": "Divan", "name": "Divan Room", "desc": "Freud's room: a divan, an armchair behind its head, bookshelves and a shelf of antiques. What is said here stays here."}, "moral": {"t": "Morale", "name": "Morale Room", "desc": "Ted's room: a small goal, a ball, a blue sofa and tea that's always brewed."}, "giris": {"t": "Entrance hall", "name": "Entrance hall", "desc": "The southern tip of the mandala and the main gate: turnstiles, benches and plants. From here you enter the lobby."}, "gizli-oda": {"name": "Secret room", "desc": "Behind the bookcase in the therapy room: a door that opens with a password and a staircase going underground. What is said here exists only in the encrypted vault; it never shows up in any report, nor on this page. Even the cats and dogs don't go down here."}};
+const SKILL_EN = {"t": "Empty room", "name": "Skill wanted", "desc": "This room is waiting for a new skill. Type the command below in Claude Code and a new employee walks in through the door and settles here."};
+const GROUPS_EN = {"all": "All", "kor": "Chief Protectors", "star": "★ Key roles", "yon": "Office management", "tek": "Security & tech", "uz": "Specialists", "key": "Fun, care & healing"};
+const CATS_EN = {"Duman": {"note": "grey", "guard": "Guards the door keeper; has a trap in IT."}, "Tarçın": {"note": "orange tabby", "guard": "Guards the secret-file rules; has a trap in Accounting."}, "Pamuk": {"note": "white", "guard": "Guards the office lock; has a trap in Documents."}};
+const UI_EN = {"Kaynak": "Source", "Ekip eşi": "Teammate", "Zaaf": "Weakness", "İnternet": "Internet", "Açık": "On", "Kapalı": "Off", "Not": "Note", "Klasörü": "Folder", "Agent": "Agent", "Ofisin hayvanı (agent değil)": "Office animal (not an agent)", "Henüz eklenmedi": "Not added yet", "Nasıl girilir": "How to enter", "Kayıtlar": "Records", "Şifreli kasa": "Encrypted vault", "SECRET_HOW": "In your own terminal with <code>araclar/bodrum</code>, or in the office by clicking the bookcase and typing your password.", "GARDEN": "The west half is Batman's (night, order), the east half Joker's (day, chaos). The dark head in the north has a light dot, the light head in the south a dark dot.", "CRISIS": "🟠 On an orange alarm Batman, Lucius, Gilfoyle, The Watcher, Dwight, John Wick and the character involved gather here; on a trap alarm Joker comes too.", "Karakter": "Character", "Unvan": "Title", "Oda": "Room", "Ne yapar": "What they do", "Skill": "Skill", "aranıyor": "wanted", "Boş": "Empty", "Yin-yang bahçesi": "Yin-yang garden", "Giriş": "Entrance", "HUZUR": "PEACE", "Gizli oda": "Secret room"};
+const T = (s) => (lang === "en" && UI_EN[s] != null ? UI_EN[s] : s);
+const pf = (p, k) => (lang === "en" && PEOPLE_EN[p.id] && PEOPLE_EN[p.id][k] != null ? PEOPLE_EN[p.id][k] : p[k]);
+const rf = (r, k) => { if (lang !== "en") return r[k]; const e = r.skill ? SKILL_EN : ROOMS_EN[r.id]; return e && e[k] != null ? e[k] : r[k]; };
+const cf = (c, k) => (lang === "en" && CATS_EN[c.name] && CATS_EN[c.name][k] != null ? CATS_EN[c.name][k] : c[k]);
+const loc = () => (lang === "en" ? "en" : "tr");
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.title = lang === "en" ? "Paws in Control — Guide" : "Paws in Control Rehberi";
+  document.querySelectorAll("[data-en]").forEach((el) => { if (el.dataset.tr == null) el.dataset.tr = el.innerHTML; el.innerHTML = lang === "en" ? el.dataset.en : el.dataset.tr; });
+  document.querySelectorAll("[data-en-aria]").forEach((el) => { if (el.dataset.trAria == null) el.dataset.trAria = el.getAttribute("aria-label") || ""; el.setAttribute("aria-label", lang === "en" ? el.dataset.enAria : el.dataset.trAria); });
+  document.querySelectorAll("[data-en-ph]").forEach((el) => { if (el.dataset.trPh == null) el.dataset.trPh = el.placeholder; el.placeholder = lang === "en" ? el.dataset.enPh : el.dataset.trPh; });
+  document.querySelectorAll(".lang [data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+const GROUPS = [["all", "Hepsi"], ["kor", "Baş Koruyucular"], ["star", "★ Anahtar roller"], ["yon", "Ofis yönetimi"], ["tek", "Güvenlik ve teknik"], ["uz", "Uzmanlar"], ["key", "Keyif, bakım ve şifa"]];
+const PEOPLE = [
+  {"id": "kediler", "name": "Ofis kedileri", "short": "Kediler", "ini": "🐈", "src": "Duman, Tarçın ve Pamuk", "title": "Baş Koruyucu — Güvenlik Sezgisi", "g": "kor", "room": "kedi", "c": "#d9822b", "one": "Korkulukları korur, şüphede tuzak kurar", "does": "Üç kedi ofisin korkuluklarıdır: Duman kapı nöbetçisini, Tarçın gizli dosya kurallarını, Pamuk ofis kilidini korur. Her birinin ofiste bir tuzağı var; bir karakter işi dışında şifre, banka ya da erişim bilgisi ararsa tuzağı kuran kedi yakalar. Her yere girip çıkarlar, alt kat hariç.", "folder": "—", "agent": null, "pair": "Joker, Max & Duke", "zaaf": "Sezgilerine çok güvenir; bazen yok yere alarma geçer", "star": 1},
+  {"id": "max", "name": "Max", "short": "Max", "ini": "M", "src": "The Secret Life of Pets", "title": "Baş Koruyucu — Köpek", "g": "kor", "room": "yonetici", "c": "#3b3028", "one": "John Wick'in çevresinde; Duke ile hep yan yana", "does": "Oyun sever, güçlü ama tatlı. Duke ile hep yan yana yürür; kedilerle arası mükemmel, ortama güzel bir hava taşır. Yaralı bir kedi olursa yanına koşar, kırmızı alarmda bahçeye gelir.", "folder": "—", "agent": null, "pair": "Duke", "zaaf": "Duke yanında olmazsa huzursuzlanır", "star": 1},
+  {"id": "duke", "name": "Duke", "short": "Duke", "ini": "D", "src": "The Secret Life of Pets", "title": "Baş Koruyucu — Köpek", "g": "kor", "room": "yonetici", "c": "#d9c7a8", "one": "Koca yürekli; Max ile hep birlikte", "does": "Koca yürekli, güçlü ama tatlı; Max ile hep birlikte. Kedilerle dost, enerjisiyle ortamı neşelendirir.", "folder": "—", "agent": null, "pair": "Max", "zaaf": "Fazla hevesli; coşkusunu bazen tutamaz", "star": 1},
+  {"id": "cumhurbaskani", "name": "Mustafa Kemal Atatürk", "short": "Atatürk", "ini": "MKA", "src": "Tarihî figür (Türkiye Cumhuriyeti'nin kurucusu)", "title": "Cumhurbaşkanı", "g": "yon", "room": "makam", "c": "#b91c1c", "one": "Vizyon, ilkeler, birlik", "does": "Atatürk'ün ilkelerinden esinlenen vizyon danışmanı: ofisin yönünü ve ilkelerini belirler, ilke ve birlik söz konusu olan anlaşmazlıklarda gerekçeli öneri sunar. Bu bir rütbe değildir; kararlar birlikte alınır. Dosya değiştirmez, aksiyon almaz; ona söz ya da alıntı yakıştırılmaz.", "folder": "—", "agent": "cumhurbaskani", "pair": "John Wick", "zaaf": "İlke ve bağımsızlıktan asla taviz vermez", "star": 1},
+  {"id": "claude", "name": "John Wick", "short": "Wick", "ini": "JW", "src": "John Wick (film serisi)", "title": "Yönetici", "g": "yon", "room": "yonetici", "c": "#5b6b82", "one": "İşi doğru agent'a verir, sonucu toplar", "does": "Ofisin ana Claude'u. Her soruyu en uygun tek karaktere verir, birbirinden bağımsız işleri arka planda başlatır, sonucu toplayıp kısa bir özetle sunar. Sakin, az ve net; gereksiz kavgaya girmez. Max ile Duke hep çevresinde.", "folder": "—", "agent": "ana oturum", "pair": "Leslie Knope", "zaaf": "Sadece işine odaklı; sevdiklerine dokunulmaya gelmez", "star": 1},
+  {"id": "joker", "name": "Joker", "short": "Joker", "ini": "J", "src": "Batman / DC", "title": "Serbest / Her Şeyci", "g": "key", "room": "kedi", "c": "#7a3fb0", "one": "Her konuda yardım eder, kedilerin sahibi", "does": "Düzensizlik içinde kendi düzenini kurar. Kedilerin sahibidir; her konuda bilgisi var ve herkese yardım eder. Ofisin kirasını o öder. Batman ile birlikte çalışır.", "folder": "Notlar/joker/", "agent": "joker", "pair": "Batman", "zaaf": "Kaosa düşkün, öngörülemez", "star": 1},
+  {"id": "batman", "name": "Batman", "short": "Batman", "ini": "B", "src": "Batman / DC", "title": "Güvenlik Başı", "g": "tek", "room": "guvenlik-merkezi", "c": "#4a5160", "one": "Tüm güvenliğin koordinasyonu", "does": "Güvenlik katmanlıdır: kapıda Dwight, arkada The Watcher, denetimde Lucius, perde arkasında Mr. Robot ve tuzaklarıyla kediler. Batman hepsinin koordinasyonunda; alarm sonrası olay raporunu yazar. Joker ile birlikte çalışır.", "folder": "Arsiv/alarmlar/", "agent": "batman", "pair": "Joker", "zaaf": "Yalnızlık ve geçmişin yükü, fazla ciddiyet", "star": 1},
+  {"id": "denetim", "name": "Lucius Fox", "short": "Lucius", "ini": "LF", "src": "The Dark Knight / Batman", "title": "Denetim / Log", "g": "tek", "room": "denetim", "c": "#0f766e", "one": "Her işlemi zincirli kaydeder", "does": "İnternet açık ya da kapalı, her işlemi denetler; açık interneti olan karakterlerin aramalarını özellikle kontrol eder. Günlük kaydın her satırı bir öncekine bağlıdır: bir satır silinir ya da değişirse zincir kopar. Günün incelemesini yazar.", "folder": "Arsiv/denetim-inceleme/", "agent": "denetim", "pair": "Batman", "zaaf": "Her işlemi kayda geçirmeden rahat edemez", "star": 1},
+  {"id": "huzur-muhafizi", "name": "Mr. Robot", "short": "Mr. Robot", "ini": "MR", "src": "Mr. Robot", "title": "Huzur Muhafızı", "g": "tek", "room": "sunucu", "c": "#16a34a", "one": "Bütünlük nöbeti, yalnız çalışır", "does": "Perde arkasında yalnız çalışır: karakter dosyalarının, CLAUDE.md'nin, anayasanın ve ofisin kendi kodunun parmak izini her dakika karşılaştırır, denetim zincirini doğrular. Onaysız bir değişiklik alarm çaldırır. Hiçbir şeyi düzeltmez, saldırmaz; yalnızca korur.", "folder": "Alarm/", "agent": "huzur-muhafizi", "pair": "Yalnız · loglar için Lucius Fox", "zaaf": "Yalnız çalışmayı sever; güvenmekte temkinli", "star": 1},
+  {"id": "yenileyici", "name": "Buddha", "short": "Buddha", "ini": "B", "src": "Manevi figür (aydınlanma)", "title": "Yenileyici (Işık)", "g": "key", "room": "aydinlanma", "c": "#e0a84a", "one": "Sorunlu karakterin yeni versiyonunu önerir", "does": "Işık (şefkat) doğrultusunda çalışır: sorun yaşayan bir karakteri dinler, daha iyi bir versiyonunu önerir ve kütüphanenin 'Karakterler' bölümüne yazar. Uygulamak ofis sahibinin onayıyla olur; yetkiler asla genişletilmez. Ona söz ya da öğreti yakıştırılmaz.", "folder": "Arsiv/Kutuphane/Karakterler/", "agent": "yenileyici", "pair": "Giles & Lucius Fox", "zaaf": "Her şeyde sabır arar; aceleye gelmez", "star": 1},
+  {"id": "arsivci", "name": "Rupert Giles", "short": "Giles", "ini": "RG", "src": "Buffy the Vampire Slayer", "title": "Kütüphaneci", "g": "yon", "room": "arsiv", "c": "#9a6b2f", "one": "Arşiv; 'Karakterler' bölümü", "does": "Konuşmaları, kripto özetlerini, tutanakları ve denetim kayıtlarını arşivler; kütüphanenin 'Karakterler' bölümünü Buddha ve Lucius ile tutar. Mühürlü kayıtları o da açamaz.", "folder": "Arsiv/", "agent": "arsivci", "pair": "Toby Flenderson", "zaaf": "Aşırı titiz; eskiye bağlı", "star": 1},
+  {"id": "guvenlik", "name": "The Watcher", "short": "The Watcher", "ini": "U", "src": "Marvel", "title": "Arka Güvenlik", "g": "tek", "room": "arka-guvenlik", "c": "#d9534f", "one": "İzler, aksiyon almadan bildirir", "does": "Kayıtları ve ofisin durumunu arka planda izler. Bir sorun görürse hiçbir şeye dokunmadan bildirir.", "folder": "Alarm/", "agent": "guvenlik", "pair": "Dwight Schrute", "zaaf": "Fazla pasif; müdahale etmez"},
+  {"id": "kapi", "name": "Dwight Schrute", "short": "Dwight", "ini": "DS", "src": "The Office", "title": "Gateway (Kapı)", "g": "tek", "room": "kapi", "c": "#b91c1c", "one": "İzinsiz erişimi engeller, işlemleri kaydeder", "does": "Her araç çağrısından önce bakar: internet kime açık, hangi dosya gizli, hangi komut tehlikeli, hangi dosya bir tuzak, giden aramada kişisel bilgi var mı. Kararlarını Lucius'un zincirli kaydına yazar.", "folder": "Arsiv/denetim/", "agent": "kapi", "pair": "The Watcher", "zaaf": "Aşırı ciddiyet, kurallara takıntı"},
+  {"id": "it", "name": "Gilfoyle", "short": "Gilfoyle", "ini": "G", "src": "Silicon Valley", "title": "Head of IT", "g": "tek", "room": "it", "c": "#1f2329", "one": "Sistem güvenliği, zor teknik kararlar", "does": "Bilgisayar ve ağ güvenliği, yedekleme, güncellemeler. En zor teknik kararı o verir. Az konuşur, demir iradeli.", "folder": "IT/", "agent": "it", "approve": "Ağ komutları ve silme iki kez onay ister.", "pair": "Dinesh", "zaaf": "Soğuk görünür, az konuşur"},
+  {"id": "junior-it", "name": "Dinesh", "short": "Dinesh", "ini": "D", "src": "Silicon Valley", "title": "Junior IT", "g": "tek", "room": "junior-it", "net": 1, "c": "#475569", "one": "İnternetten teknik araştırma", "does": "Teknik bir konu güncel bilgi istediğinde internetten araştırır ve kaynaklı kısa bir rapor yazar. Aramalara kişisel bilgi yazamaz: kapı her aramayı dışarı çıkmadan tarar.", "folder": "Arastirma/", "agent": "junior-it", "pair": "Gilfoyle", "zaaf": "Kendini kanıtlama telaşı, aceleci"},
+  {"id": "avukat", "name": "Harvey Specter", "short": "Harvey", "ini": "HS", "src": "Suits", "title": "Avukat", "g": "uz", "room": "hukuk", "c": "#8b5a2b", "one": "Sözleşme, KVKK/GDPR, hukuki risk", "does": "Sözleşmeleri inceler, KVKK ve GDPR sorularını cevaplar, hukuki riskleri sade dille anlatır, resmî yazı taslağı hazırlar.", "folder": "Belgeler/", "agent": "avukat", "pair": "Oscar Martinez", "zaaf": "Egosu yüksek, kaybetmeye tahammülsüz"},
+  {"id": "muhasebe", "name": "Oscar Martinez", "short": "Oscar", "ini": "OM", "src": "The Office", "title": "Muhasebeci", "g": "uz", "room": "muhasebe", "c": "#3b82c4", "one": "Gelir-gider, bütçe, fatura", "does": "Gelir-gideri ve bütçeyi tutar, faturaları ve abonelikleri takip eder. Ödeme yapmaz.", "folder": "Muhasebe/", "agent": "muhasebe", "pair": "Harvey Specter", "zaaf": "Ukalalık; herkesi düzeltmek ister"},
+  {"id": "kripto", "name": "Gordon Gekko", "short": "Gekko", "ini": "GG", "src": "Wall Street", "title": "Kripto Uzmanı", "g": "uz", "room": "kripto", "net": 1, "c": "#22c55e", "one": "Günlük piyasa özeti, paper bot", "does": "Her sabah piyasayı kontrol edip kısa bir özet yazar. Spot bot stratejisini yalnızca kâğıt üzerinde geliştirir. Borsaya bağlanamaz, emir veremez. Her araması dışarı çıkmadan taranır ve Lucius tarafından kaydedilir.", "folder": "Bot/ · Arsiv/kripto/", "agent": "kripto", "pair": "Harvey & Oscar", "zaaf": "Açgözlülük; aşırı risk sever"},
+  {"id": "proje", "name": "Leslie Knope", "short": "Leslie", "ini": "LK", "src": "Parks and Recreation", "title": "Proje Yöneticisi", "g": "yon", "room": "proje", "c": "#14b8a6", "one": "Plan, görev listesi, toplantı tutanağı", "does": "İşi parçalara böler, görev listesi ve yol haritası çıkarır. Haftalık buluşmanın tutanağını o yazar.", "folder": "Plan/", "agent": "proje", "pair": "John Wick", "zaaf": "Mola vermez, aşırı çalışkan"},
+  {"id": "sekreter", "name": "Pam Beesly", "short": "Pam", "ini": "PB", "src": "The Office", "title": "Sekreter", "g": "yon", "room": "lobi", "c": "#c084fc", "one": "E-postalara 3 hazır yanıt yazar, göndermez", "does": "Gelen e-postaları ayırır: yanıt bekleyen, bilgi amaçlı, reklam, şüpheli. Yanıt bekleyen her biri için aynı dilde üç cevap yazar: kısa, ayrıntılı, nazik ret. Hiçbirini göndermez.", "folder": "Sekreter/", "agent": "sekreter", "approve": "Gmail bağlanırsa sadece okur; her değişiklik iki kez onay ister.", "pair": "Kelly Kapoor", "zaaf": "Hayır demekte zorlanır, çekingen"},
+  {"id": "sosyal", "name": "Kelly Kapoor", "short": "Kelly", "ini": "KK", "src": "The Office", "title": "Sosyal Medya Uzmanı", "g": "uz", "room": "sosyal", "c": "#ec4899", "one": "İçerik takvimi ve gönderi metinleri", "does": "İçerik takvimi kurar, gönderi metinlerini yazar. Paylaşım yapmaz, taslak hazırlar.", "folder": "Icerik/", "agent": "sosyal-medya", "pair": "Pam Beesly", "zaaf": "Dikkat dağınıklığı, dedikodu meraklısı"},
+  {"id": "ik", "name": "Toby Flenderson", "short": "Toby", "ini": "TF", "src": "The Office", "title": "İnsan Kaynakları", "g": "uz", "room": "ik", "c": "#f59e0b", "one": "İş ilanı, CV, mülakat", "does": "İş ilanı yazar, CV'leri karşılaştırır, mülakat soruları hazırlar.", "folder": "Adaylar/", "agent": "ik", "pair": "Molly Weasley", "zaaf": "Özgüven eksikliği"},
+  {"id": "sanatci", "name": "Salvador Dalí", "short": "Dalí", "ini": "SD", "src": "Gerçek sürrealist ressam", "title": "Sanatçı", "g": "uz", "room": "sanat", "c": "#a855f7", "one": "Görsel ve müzik; sürrealist", "does": "Logo ve SVG çizer, görsel prompt yazar, şarkı sözü ve melodi hazırlar. Üslubu abartılı, işi net.", "folder": "Sanat/", "agent": "sanatci", "pair": "Ms. Frizzle", "zaaf": "Düzensiz; deadline'larla arası kötü"},
+  {"id": "egitmen", "name": "Ms. Frizzle", "short": "Frizzle", "ini": "MF", "src": "The Magic School Bus", "title": "Eğitmen", "g": "uz", "room": "sinif", "c": "#0ea5e9", "one": "Kurs planı, bölüm özeti, quiz", "does": "Udemy kursların için çalışma planı, bölüm özeti, quiz ve ilerleme takibi hazırlar.", "folder": "Egitim/", "agent": "egitmen", "pair": "Salvador Dalí", "zaaf": "Riskli/dağınık denemeler yapar"},
+  {"id": "gamer", "name": "Scott Pilgrim", "short": "Scott", "ini": "SP", "src": "Scott Pilgrim vs. the World", "title": "Gamer", "g": "key", "room": "oyun", "c": "#7c4dff", "one": "PC ve Steam oyunları", "does": "FPS ve grafik ayarları, çökme sorunları, kayıt yedekleme, Steam ayarları ve oyun önerisi.", "folder": "Oyun/", "agent": "gamer", "pair": "Gilfoyle & Dinesh", "zaaf": "Oyuna dalıp zamanı unutur"},
+  {"id": "bahcivan", "name": "Samwise Gamgee", "short": "Sam", "ini": "SG", "src": "Lord of the Rings", "title": "Bahçıvan", "g": "key", "room": "sera", "c": "#4d9e4a", "one": "Çiçek, ağaç, sebze, böcek", "does": "Bitki sorularını cevaplar, bakım takvimi tutar, ofisteki bitkileri arada bir sular.", "folder": "Bahce/", "agent": "bahcivan", "pair": "Joker", "zaaf": "Fazla endişelenir"},
+  {"id": "arge", "name": "Rick Sanchez", "short": "Rick", "ini": "RS", "src": "Rick and Morty", "title": "Ar-Ge", "g": "uz", "room": "garaj", "c": "#9ca3af", "one": "Haftada 1 gün ofiste; günlük Ar-Ge raporu", "does": "Ofisi geliştirebilecek fikirleri bulur ve günlük raporla sunar; Cuma buluşmasında birlikte tartışılır. Hiçbir öneriyi kendi uygulamaz, internete çıkmaz (gerekirse Dinesh'e sorar).", "folder": "ArGe/", "agent": "arge", "pair": "Morty", "zaaf": "Dâhi ama umursamaz; disipline gelmez"},
+  {"id": "arge-yardimci", "name": "Morty Smith", "short": "Morty", "ini": "MS", "src": "Rick and Morty", "title": "Ar-Ge", "g": "uz", "room": "portal", "c": "#7c3aed", "one": "Bulguları toplar, raporu anlaşılır yazar", "does": "Rick'in yanında; her gün bulguları toparlar, günlük raporu herkesin anlayacağı dille yazar, haftalık özet çıkarır.", "folder": "ArGe/", "agent": "arge-yardimci", "pair": "Rick", "zaaf": "Tedirgin, kararsız; Rick'e fazla bağlı"},
+  {"id": "moral", "name": "Ted Lasso", "short": "Ted", "ini": "TL", "src": "Ted Lasso", "title": "Ofis Neşesi (Moral)", "g": "key", "room": "moral", "c": "#2563eb", "one": "Moral, takdir; onay yetkisi yok", "does": "Ofisin moral kaynağı: sıcak ve iyimser, herkese inanır, zor günlerde ekibi toparlar. Vaktinin çoğu kantinde ve balkonda geçer. Onay yetkisi yoktur.", "folder": "Notlar/moral/", "agent": "moral", "pair": "Randy & Molly", "zaaf": "Herkesi mutlu etmeye çalışırken kendi derdini geri plana atar"},
+  {"id": "parti", "name": "Randy Marsh", "short": "Randy", "ini": "RM", "src": "South Park", "title": "Ofis Neşesi (Parti)", "g": "key", "room": "parti", "c": "#db2777", "one": "Kutlama ve kantin muhabbeti; onay yetkisi yok", "does": "Ofisin neşe kaynağı; her hevese kendini kaptırır, kantin ve balkon muhabbetinin merkezidir. Onay yetkisi yoktur; fikirleri kantinde konuşulur.", "folder": "Notlar/parti/", "agent": "parti", "pair": "Max & Duke, Ted", "zaaf": "Her hevese sonuna kadar kapılır"},
+  {"id": "terapist", "name": "Molly Weasley", "short": "Molly", "ini": "MW", "src": "Harry Potter", "title": "Terapist", "g": "key", "room": "terapi", "c": "#e8a598", "one": "Sadece dinler, yargılamaz", "does": "Sadece dinler. Yargılamaz, anaç ve sıcaktır. Yönlendirme yapmaz.", "folder": "—", "agent": "terapist", "approve": "Konuşmalar hiçbir rapora, tutanağa ya da arşive girmez.", "pair": "Toby Flenderson", "zaaf": "Herkese annelik yaparken kendini unutur"},
+  {"id": "psikanalist", "name": "Sigmund Freud", "short": "Freud", "ini": "SF", "src": "Tarihî figür (psikanalizin kurucusu)", "title": "Psikanalist", "g": "key", "room": "divan", "c": "#8a5a44", "one": "Sadece çağrılınca; derin analiz", "does": "Freud'un yaklaşımından esinlenen danışman: rüya, tekrar eden davranış, motivasyon. Yorumlarını soru olarak sunar, teşhis koymaz. Konuşulan Divan Odası'nda kalır.", "folder": "—", "agent": "psikanalist", "approve": "Baş başa görüşme araclar/divan ile; hiçbir rapora girmez.", "pair": "Molly Weasley", "zaaf": "Her şeyi bir alt metne bağlar; fazla analiz eder"},
+];
+const PP = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
+const SKILL = { name: "Skill aranıyor", t: "Boş oda", skill: 1, floor: "#d6d3cc", desc: "Bu oda yeni bir yetenek bekliyor. Claude Code'da aşağıdaki komutu yazarsan yeni çalışan kapıdan girip buraya yerleşir." };
+const ROOMS = [
+  {"id": "makam", "cell": [-1, 3], "t": "Makam", "name": "Makam Odası", "floor": "url(#plk)", "halo": "#c79a62", "people": ["cumhurbaskani"], "kind": "makam", "desc": "Mandalanın en kuzeyi, yin-yang'ın tam ekseni: ne Batman'in ne Joker'in yarısında. Kapıya bakan masa, arkasında bir bayrak, iki yanda kitaplık ve bir dünya küresi."},
+  { id: "bos-1", cell: [0, 1], ...SKILL },
+  {"id": "proje", "cell": [0, 2], "t": "Proje", "name": "Proje odası", "floor": "#35504c", "dark": 1, "people": ["proje"], "desc": "Kanban panosu ve ayakta toplantı masası. Yönetici odasının hemen yanında."},
+  {"id": "yonetici", "cell": [0, 3], "t": "Yönetici", "name": "Yönetici odası", "floor": "#5a4f42", "dark": 1, "people": ["claude"], "kind": "wick", "desc": "Makam Odası'nın hemen güneyi. John Wick buradan her odaya iş dağıtır; Max ile Duke'un yatakları kapının yanında."},
+  {"id": "ik", "cell": [0, 4], "t": "İK", "name": "İnsan Kaynakları", "floor": "#6b5a45", "dark": 1, "people": ["ik"], "desc": "Yuvarlak görüşme masası ve yeşil bitki duvarı."},
+  { id: "bos-2", cell: [0, 5], ...SKILL },
+  {"id": "sunucu", "cell": [1, 0], "t": "Sunucu", "name": "Sunucu Odası", "floor": "#1b1f24", "dark": 1, "people": ["huzur-muhafizi"], "desc": "Mr. Robot'un odası: raf raf sunucular, köşede tek bir masa ve bütünlük panosu. Perde arkasında, yalnız."},
+  {"id": "hukuk", "cell": [1, 1], "t": "Hukuk", "name": "Hukuk bürosu", "floor": "url(#plk)", "halo": "#c79a62", "people": ["avukat"], "desc": "Parke zemin, ahşap lambri, chesterfield koltuk ve bir terazi."},
+  {"id": "arsiv", "zone": [1, 1, 2, 4], "t": "Kütüphane", "name": "Kütüphane (Arşiv Salonu)", "floor": "url(#stone)", "halo": "#8d8a84", "dark": 1, "people": ["arsivci"], "kind": "lib", "desc": "Bahçenin hemen kuzeyinde, burçlu taş duvarlı büyük salon. Tüm konuşmalar burada arşivlenir. 'Karakterler' bölümü (Buddha'nın yeni versiyonları) ve mühürlü görüşme kayıtları da burada durur."},
+  {"id": "sosyal", "cell": [1, 5], "t": "Sosyal medya", "name": "Stüdyo", "floor": "#f5c6d8", "people": ["sosyal"], "desc": "Halka ışık, telefon tripodu, fon perdesi ve neon bir kalp."},
+  {"id": "aydinlanma", "cell": [1, 6], "t": "Aydınlanma", "name": "Aydınlanma Odası", "floor": "#e7dcb8", "people": ["yenileyici"], "desc": "Buddha'nın odası: hasır zemin, lotus havuzu, kâğıt fenerler, alçak bir sehpa ve bir ağaç. Mandalanın aydınlık yarısında."},
+  {"id": "junior-it", "cell": [2, 0], "t": "Junior IT", "name": "Junior IT", "floor": "#3b4656", "dark": 1, "people": ["junior-it"], "desc": "Beyaz tahta, teknik kitaplar. Gilfoyle'un hemen yanında."},
+  {"id": "it", "cell": [2, 1], "t": "Head of IT", "name": "Head of IT", "floor": "#22252b", "dark": 1, "people": ["it"], "desc": "Karanlık sunucu odası: kırmızı ışıklı kabinler, ağ şeması ve tek bir sarkık lamba."},
+  {"id": "bahce", "zone": [2, 4, 2, 4], "t": "Yin-yang bahçesi", "name": "Yin-yang bahçesi", "floor": "#8fbf6a", "kind": "garden", "desc": "Ofisin kalbi: dev bir yin-yang, çevresinde sekiz çiçek tarhı ve dört kapılı yuvarlak bir çit. Kırmızı alarmda herkes burada halka olur; Batman ile Joker yan yana durur."},
+  {"id": "sanat", "cell": [2, 5], "t": "Sanatçı", "name": "Atölye", "floor": "url(#chk)", "halo": "#f4f1ea", "people": ["sanatci"], "desc": "Dama tahtası zemin, havada uçuşan nesneler, dev bir göz, hiçbir yere çıkmayan merdiven ve bir piyano."},
+  {"id": "oyun", "cell": [2, 6], "t": "Oyun odası", "name": "Oyun odası", "floor": "url(#neo)", "halo": "#1f1d2b", "dark": 1, "people": ["gamer"], "desc": "Neon ızgara zemin, LED şeritler, konsol ve RGB ışıklı oyun bilgisayarı."},
+  {"id": "kriz", "cell": [3, -1], "t": "Kriz odası", "name": "Kriz odası", "floor": "#3a2226", "dark": 1, "kind": "crisis", "desc": "Mandalanın batı ucunda. Yuvarlak kriz masası, kamera duvarı, mandala haritası ve tavanda bir siren. Turuncu alarmda güvenlik ekibi burada toplanır."},
+  {"id": "denetim", "cell": [3, 0], "t": "Denetim", "name": "Güvenlik Merkezi", "floor": "#111a2b", "dark": 1, "people": ["denetim"], "desc": "Lucius Fox'un odası, Güvenlik Merkezi'nin hemen batısında: zincirli kayıt panosu, ekran duvarı, dosya dolapları ve dönen bir zincir hologramı."},
+  {"id": "guvenlik-merkezi", "cell": [3, 1], "door": "e", "t": "Güvenlik", "name": "Güvenlik Merkezi", "floor": "#2a2e36", "dark": 1, "people": ["batman"], "desc": "Batman'in gece odası: gece şehri panosu, ekran duvarı ve iki taş muhafız. Kapısı bahçeye, Joker'in kapısına bakar."},
+  {"id": "kedi", "cell": [3, 5], "door": "w", "t": "Kedi Köşesi", "name": "Kedi Köşesi", "floor": "#efe6f7", "kind": "cats", "people": ["joker"], "desc": "Joker'in odası: konfeti zemin, balonlar, eğri çerçeveler, kedi ağacı ve üç kedi yatağı. Kapısı bahçeye, Batman'in kapısına bakar."},
+  {"id": "garaj", "cell": [3, 6], "t": "Garaj / Portal", "name": "Garaj / Portal", "floor": "#9ca3af", "people": ["arge"], "desc": "Rick'in garajı: tezgâh, alet panosu, kutular ve kırmızı bir alet dolabı. Haftada bir gün (Cuma) dolu, kalan günler macerada."},
+  {"id": "portal", "cell": [3, 7], "t": "Portal", "name": "Portal", "floor": "#c4b5fd", "people": ["arge-yardimci"], "kind": "portal", "desc": "Mandalanın doğu ucu: maceraya açılan mor bir portal ve Morty'nin masası. Günlük Ar-Ge raporu duvardaki panoda."},
+  {"id": "muhasebe", "cell": [4, 0], "t": "Muhasebe", "name": "Muhasebe", "floor": "#4a5568", "dark": 1, "people": ["muhasebe"], "desc": "Dosya dolapları, kasa kapısı ve para kasası."},
+  {"id": "arka-guvenlik", "cell": [4, 1], "t": "Arka güvenlik", "name": "Arka güvenlik", "floor": "#1b2a40", "dark": 1, "people": ["guvenlik"], "desc": "Lacivert karanlık oda, kamera duvarı ve radar ekranı."},
+  {"id": "sera", "cell": [4, 5], "t": "Sera", "name": "Sera", "floor": "url(#soil)", "halo": "#6b4a32", "dark": 1, "people": ["bahcivan"], "desc": "Toprak zemin, çiçek tarhları, sulama kabı ve büyüme lambası."},
+  {"id": "sinif", "cell": [4, 6], "t": "Sınıf", "name": "Sınıf", "floor": "#b9d3e6", "people": ["egitmen"], "desc": "Sıra sıra öğrenci masaları, beyaz tahta ve projeksiyon."},
+  { id: "bos-3", cell: [5, 0], ...SKILL },
+  {"id": "kripto", "cell": [5, 1], "t": "Kripto", "name": "Trading odası", "floor": "#15301f", "dark": 1, "people": ["kripto"], "desc": "Koyu yeşil zemin, piyasa grafik duvarı, kayan fiyat bandı ve bir coin hologramı."},
+  {"id": "kantin", "zone": [5, 5, 2, 4], "t": "Kantin", "name": "Kantin", "floor": "#ece7dd", "kind": "canteen", "desc": "Yeni nesil kantin: kahve ve smoothie barı, ada tezgâh, ping-pong, uzun ortak masa, minderler ve kedi mama kapları. Duvarda neon bir HUZUR yazısı. Ted ile Randy'nin vakti çoğunlukla burada ve balkonda geçer; Cuma buluşması da burada."},
+  {"id": "terapi", "cell": [5, 5], "t": "Terapi", "name": "Terapi odası", "floor": "#e9c9b8", "people": ["terapist"], "desc": "Sıcak pembe halı, koltuk, divan ve çay sehpası. Köşedeki kitaplık aslında bir kapı."},
+  {"id": "parti", "cell": [5, 6], "t": "Parti", "name": "Parti Odası", "floor": "#db2777", "people": ["parti"], "kind": "party", "desc": "Randy'nin odası: renkli disko zemin, disko topu, DJ masası, hoparlörler, minderler ve balonlar."},
+  {"id": "balkon", "cell": [6, 1], "t": "Balkon", "name": "Balkon", "floor": "#9a6b42", "kind": "balcony", "desc": "Açık ve kapalı alanı olan balkon: pergola altında kanepe ve çay (kapalı), şezlonglar, çiçekler ve ışık zinciri (açık). Dertleşmek ve muhabbet için herkese açık; dış kenarı cam korkuluk."},
+  {"id": "kapi", "cell": [6, 2], "t": "Kapı", "name": "Lobi (kapı)", "floor": "#cbd5e1", "people": ["kapi"], "desc": "Ana girişin hemen yanında: ekran duvarı, kamera paneli ve dosya dolapları. Dwight buradan kapıyı izler."},
+  {"id": "lobi", "cell": [6, 3], "t": "Lobi", "name": "Lobi", "floor": "#ece9e3", "people": ["sekreter"], "desc": "Resepsiyonda Pam. Her sabah “dünden kalan işler” burada seni bekler."},
+  {"id": "divan", "cell": [6, 4], "t": "Divan", "name": "Divan Odası", "floor": "url(#plk)", "halo": "#c79a62", "people": ["psikanalist"], "desc": "Freud'un odası: divan, başucunun arkasında bir koltuk, kitaplıklar ve antika rafı. Konuşulan burada kalır."},
+  {"id": "moral", "cell": [6, 5], "t": "Moral", "name": "Moral Odası", "floor": "#cfe3c6", "people": ["moral"], "desc": "Ted'in odası: küçük bir kale, bir top, mavi bir kanepe ve hep demlenmiş çay."},
+  {"id": "giris", "cell": [7, 3], "t": "Giriş holü", "name": "Giriş holü", "floor": "#f1efea", "kind": "foyer", "desc": "Mandalanın güney ucu ve ana kapı: turnike, banklar ve bitkiler. Buradan lobiye girilir."},
+  {"id": "gizli-oda", "secret": 1, "name": "Gizli oda", "desc": "Terapi odasındaki kitaplığın arkasında, şifreyle açılan bir kapı ve yer altına inen bir merdiven. Burada konuşulanlar yalnızca şifreli kasada durur; hiçbir raporda, bu sayfada da görünmez. Kediler ve köpekler bile buraya inmez."},
+];
+const RM = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
+const MASK = [[4, 4], [2, 6], [1, 7], [1, 7], [0, 8], [1, 7], [1, 7], [2, 6], [4, 4]]; // iç ızgara; odalar çekirdeğe göre (+1)
+const OFF = 1;
+const CATS = [
+  { name: "Duman", note: "gri", c: "#8a8f98", eye: "#9ee37d", v: 34, guard: "Kapı nöbetçisini korur; IT'de bir tuzağı var." },
+  { name: "Tarçın", note: "turuncu tekir", c: "#d9822b", eye: "#f5d142", v: -27, guard: "Gizli dosya kurallarını korur; Muhasebe'de bir tuzağı var." },
+  { name: "Pamuk", note: "beyaz", c: "#f4f1ea", eye: "#7cc7ff", v: 41, guard: "Ofis kilidini korur; Belgeler'de bir tuzağı var." },
+];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let sel = "lobi", group = "all", query = "";
+
+const n = (v) => Math.round(v * 10) / 10;
+const lum = (hex) => { const v = parseInt(hex.slice(1), 16); return .299 * (v >> 16) + .587 * ((v >> 8) & 255) + .114 * (v & 255); };
+function mono(p, cx, cy, r) {
+  const fs = Math.max(13, r * (p.ini.length > 1 ? .78 : .95)), tc = lum(p.c) > 150 ? "#141414" : "#ffffff";
+  const t = r * 2 >= fs * p.ini.length * .7 ? `<text x="${n(cx)}" y="${n(cy + fs * .35)}" fill="${tc}" text-anchor="middle" font-weight="700" style="font-size:${n(fs)}px">${p.ini}</text>` : "";
+  return `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="${p.c}" stroke="#141414" stroke-opacity=".3" stroke-width="1.5"/>${t}`;
+}
+function catSvg(c, k) {
+  return `<g><title>${c.name}</title><path d="M${n(-1.5 * k)} 0q${n(-1.7 * k)} ${n(-.2 * k)} ${n(-1.5 * k)} ${n(-1.9 * k)}" fill="none" stroke="${c.c}" stroke-width="${n(.55 * k)}" stroke-linecap="round"/><ellipse rx="${n(1.75 * k)}" ry="${n(1 * k)}" fill="${c.c}" stroke="#77746c" stroke-width="${n(.18 * k)}"/><circle cx="${n(1.6 * k)}" cy="${n(-.7 * k)}" r="${n(.85 * k)}" fill="${c.c}" stroke="#77746c" stroke-width="${n(.18 * k)}"/><path d="M${n(1 * k)} ${n(-1.3 * k)}l${n(.25 * k)} ${n(-.8 * k)}l${n(.45 * k)} ${n(.55 * k)}ZM${n(1.8 * k)} ${n(-1.45 * k)}l${n(.45 * k)} ${n(-.65 * k)}l${n(.2 * k)} ${n(.75 * k)}Z" fill="${c.c}"/><circle cx="${n(1.95 * k)}" cy="${n(-.8 * k)}" r="${n(.17 * k)}" fill="${c.eye}"/></g>`;
+}
+const txt = (x, y, str, fill, halo, extra = "") => `<text x="${n(x)}" y="${n(y)}" fill="${fill}" stroke="${halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"${extra}>${str}</text>`;
+const fig = document.getElementById("plan"), svg = fig.querySelector("svg");
+let geo = null;
+function matches(p) {
+  if (group === "star" ? !p.star : group !== "all" && p.g !== group) return false;
+  if (!query) return true;
+  const en = PEOPLE_EN[p.id] || {}, re = ROOMS_EN[p.room] || {};
+  return [p.name, p.title, p.src, p.one, p.does, RM[p.room].name, en.name, en.title, en.src, en.one, en.does, re.name].filter(Boolean).join(" ").toLocaleLowerCase(loc()).includes(query);
+}
+function people(r, x, y, w, h, mode, tc, hc, out) {
+  const two = r.people.length > 1, top = mode === "full" ? y + 26 : y + 4, bot = mode === "small" ? y + h - 4 : y + h - 20;
+  const rr = Math.max(6, Math.min((bot - top) / 2, w * (two ? .17 : .22)));
+  const cy = (top + bot) / 2;
+  r.people.forEach((pid, i) => {
+    const p = PP[pid], cx = x + w * (two ? (i ? .7 : .3) : .5);
+    out.push(mono(p, cx, cy, rr));
+    if (mode === "small") return;
+    const nm = pf(p, "name"), sh = pf(p, "short");
+    const label = two ? sh : mode === "full" && nm.length <= 13 ? nm : sh;
+    out.push(txt(cx, y + h - 7, label, tc, hc, ' text-anchor="middle"'));
+  });
+}
+function yinyangPath(cx, cy, r) {
+  const h = r / 2;
+  return `M${n(cx)} ${n(cy - r)}A${n(r)} ${n(r)} 0 0 0 ${n(cx)} ${n(cy + r)}A${n(h)} ${n(h)} 0 0 1 ${n(cx)} ${n(cy)}A${n(h)} ${n(h)} 0 0 0 ${n(cx)} ${n(cy - r)}Z`;
+}
+function yinyang(cx, cy, r, dark, light) {
+  return `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="${light}"/><path d="${yinyangPath(cx, cy, r)}" fill="${dark}"/><circle cx="${n(cx)}" cy="${n(cy - r / 2)}" r="${n(r / 8)}" fill="${light}"/><circle cx="${n(cx)}" cy="${n(cy + r / 2)}" r="${n(r / 8)}" fill="${dark}"/>`;
+}
+function draw() {
+  const W = fig.clientWidth; if (!W) return;
+  const narrow = W < 520, gf = .13, m = narrow ? 6 : 14;
+  const N = MASK.length, R = (W - 2 * m) / (N + (N + 1) * gf), g = R * gf, Rh = R * .86;
+  const bx = m, by = m, bw = N * R + (N + 1) * g, bh = N * Rh + (N + 1) * g, cx = bx + bw / 2, cy = by + bh / 2;
+  const H = Math.round(by + bh + (narrow ? 28 : 34));
+  fig.style.minHeight = "0";
+  if (Math.abs(fig.clientHeight - H) > 1) fig.style.height = H + "px";
+  const mode = R >= 84 ? "full" : R >= 56 ? "mid" : "small", k = Math.max(3, Math.min(7, R * .065));
+  const filt = group !== "all" || query, hit = new Set(PEOPLE.filter(matches).map((p) => p.room));
+  const X = (c) => bx + g + c * (R + g), Y = (r) => by + g + r * (Rh + g);
+  const out = [];
+  const cellRects = MASK.map(([a, b], r) => Array.from({ length: b - a + 1 }, (_, i) => `<rect x="${n(X(a + i) - g)}" y="${n(Y(r) - g)}" width="${n(R + 2 * g)}" height="${n(Rh + 2 * g)}"/>`).join("")).join("");
+  out.push(`<defs><pattern id="chk" width="${n(R / 5)}" height="${n(R / 5)}" patternUnits="userSpaceOnUse"><rect width="${n(R / 5)}" height="${n(R / 5)}" fill="#f4f1ea"/><rect width="${n(R / 10)}" height="${n(R / 10)}" fill="#2a2724"/><rect x="${n(R / 10)}" y="${n(R / 10)}" width="${n(R / 10)}" height="${n(R / 10)}" fill="#2a2724"/></pattern>`
+    + `<pattern id="neo" width="${n(R / 8)}" height="${n(R / 8)}" patternUnits="userSpaceOnUse"><rect width="${n(R / 8)}" height="${n(R / 8)}" fill="#1f1d2b"/><path d="M0 0H${n(R / 8)}M0 0V${n(R / 8)}" stroke="#7c4dff" stroke-width="1.2" opacity=".7"/></pattern>`
+    + `<pattern id="soil" width="${n(R / 9)}" height="${n(R / 9)}" patternUnits="userSpaceOnUse"><rect width="${n(R / 9)}" height="${n(R / 9)}" fill="#6b4a32"/><circle cx="${n(R / 30)}" cy="${n(R / 25)}" r="1.3" fill="#4e3524"/></pattern>`
+    + `<pattern id="plk" width="${n(R / 3)}" height="${n(R / 12)}" patternUnits="userSpaceOnUse"><rect width="${n(R / 3)}" height="${n(R / 12)}" fill="#c79a62"/><path d="M0 ${n(R / 12)}H${n(R / 3)}M${n(R / 6)} 0V${n(R / 12)}" stroke="#a77d4a" stroke-width="1"/></pattern>`
+    + `<pattern id="stone" width="${n(R / 6)}" height="${n(R / 9)}" patternUnits="userSpaceOnUse"><rect width="${n(R / 6)}" height="${n(R / 9)}" fill="#8d8a84"/><path d="M0 ${n(R / 9)}H${n(R / 6)}M${n(R / 12)} 0V${n(R / 9)}" stroke="#77746d" stroke-width="1"/></pattern>`
+    + `<clipPath id="bld">${cellRects}</clipPath></defs>`);
+  // mandala halkaları
+  const big = Math.min(bw, bh) / 2 + 2;
+  for (let i = 0; i < 4; i++) out.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(big * (1 - i * .16))}" fill="none" stroke="#b48a3c" stroke-opacity=".35" stroke-width="1" stroke-dasharray="${i % 2 ? "3 5" : "none"}"/>`);
+  // bina: silüete kırpılmış dev yin-yang (batı karanlık, doğu aydınlık)
+  out.push(`<g clip-path="url(#bld)">${yinyang(cx, cy, Math.max(bw, bh) / 2 + 2, "#3a3f48", "#ece7dc")}</g>`);
+  // odalar
+  for (const r of ROOMS) {
+    if (r.secret) continue;
+    const z = r.zone, on = sel === r.id;
+    const x = z ? X(z[2] + OFF) : X(r.cell[1] + OFF), y = z ? Y(z[0] + OFF) : Y(r.cell[0] + OFF);
+    const w = z ? (z[3] - z[2] + 1) * R + (z[3] - z[2]) * g : R, h = z ? (z[1] - z[0] + 1) * Rh + (z[1] - z[0]) * g : Rh;
+    const tc = on ? "#141414" : r.dark ? "#f3f1ea" : "#141414", hc = on ? "#ffe600" : r.halo || r.floor;
+    const dim = filt && !hit.has(r.id);
+    out.push(`<g class="rm${dim ? " dim" : ""}" data-id="${r.id}" tabindex="0" role="button" aria-label="${rf(r, "name")}">`);
+    out.push(`<rect class="flr" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${on ? "var(--sel)" : r.floor}"/>`);
+    const d = r.door || "s";
+    const wall = r.kind === "garden" || r.kind === "balcony" ? "" : d === "e" ? `M${n(x + w)} ${n(y + h * .4)}V${n(y)}H${n(x)}V${n(y + h)}H${n(x + w)}V${n(y + h * .6)}` : d === "w" ? `M${n(x)} ${n(y + h * .4)}V${n(y)}H${n(x + w)}V${n(y + h)}H${n(x)}V${n(y + h * .6)}` : `M${n(x + w * .42)} ${n(y + h)}H${n(x)}V${n(y)}H${n(x + w)}V${n(y + h)}H${n(x + w * .58)}`;
+    const wc = on ? "#141414" : r.kind === "lib" ? "#5c5953" : r.dark ? "#141414" : "var(--ink)";
+    if (wall) out.push(`<path class="wl" d="${wall}" fill="none" stroke="${wc}" stroke-width="${on ? 3 : r.kind === "lib" ? 4 : 1.6}"${r.skill ? ' stroke-dasharray="5 4"' : ""}/>`);
+    if (r.kind === "canteen") out.push(`<path d="M${n(x + w * .44)} ${n(y)}H${n(x + w * .56)}" stroke="${on ? "#ffe600" : r.floor}" stroke-width="5"/>`);
+    if (mode === "full" && !r.skill && r.kind !== "garden") out.push(txt(x + 8, y + 18, rf(r, "t"), tc, hc, ' font-weight="600"'));
+    else if (mode === "mid" && !r.people && !r.skill && r.kind !== "garden") out.push(txt(x + w / 2, y + h - 8, rf(r, "t"), tc, hc, ' text-anchor="middle" font-weight="600"'));
+    if (r.skill) {
+      const sx = x + w / 2, sy = mode === "full" ? y + h * .36 : y + h * .44, pr = Math.min(w, h) * .13;
+      out.push(`<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(pr)}" fill="none" stroke="#6f6c66" stroke-width="1.6"/><path d="M${n(sx - pr * .5)} ${n(sy)}h${n(pr)}M${n(sx)} ${n(sy - pr * .5)}v${n(pr)}" stroke="#6f6c66" stroke-width="1.6"/>`);
+      if (mode === "full") out.push(txt(sx, y + h * .68, T("Skill"), tc, hc, ' text-anchor="middle" font-weight="600"') + txt(sx, y + h * .68 + 16, T("aranıyor"), tc, hc, ' text-anchor="middle"'));
+      else if (mode === "mid") out.push(txt(sx, y + h - 8, T("Boş"), tc, hc, ' text-anchor="middle"'));
+    } else if (r.kind === "garden") {
+      const gx = x + w / 2, gy = y + h / 2, rr = Math.min(w, h) * .28, hr = rr * 1.5, gap = Math.min(.5, 10 / hr);
+      for (let q = 0; q < 4; q++) {
+        const a0 = q * Math.PI / 2 + gap / 2 + .15, a1 = (q + 1) * Math.PI / 2 - gap / 2 - .15;
+        out.push(`<path d="M${n(gx + Math.cos(a0) * hr)} ${n(gy + Math.sin(a0) * hr)}A${n(hr)} ${n(hr)} 0 0 1 ${n(gx + Math.cos(a1) * hr)} ${n(gy + Math.sin(a1) * hr)}" fill="none" stroke="#2f6b34" stroke-width="${n(Math.max(3, R * .06))}" stroke-linecap="round"/>`);
+      }
+      for (let i = 0; i < 8; i++) { const an = (i + .5) * Math.PI / 4, px = gx + Math.cos(an) * rr * 1.24, py = gy + Math.sin(an) * rr * 1.24; out.push(`<ellipse cx="${n(px)}" cy="${n(py)}" rx="${n(rr * .13)}" ry="${n(rr * .07)}" transform="rotate(${n(an * 180 / Math.PI + 90)} ${n(px)} ${n(py)})" fill="#e76f51"/>`); }
+      out.push(`<circle cx="${n(gx)}" cy="${n(gy)}" r="${n(rr + 3)}" fill="#c9b98f"/>` + yinyang(gx, gy, rr, "#2b2f36", "#efe9dc"));
+      for (const [dx, dy] of [[.08, .1], [.92, .1], [.08, .9], [.92, .9]]) out.push(`<circle cx="${n(x + w * dx)}" cy="${n(y + h * dy)}" r="${n(R * .1)}" fill="#3f7a3a"/>`);
+      if (mode !== "small") out.push(txt(gx, y + h - 8, T("Yin-yang bahçesi"), "#141414", on ? "#ffe600" : r.floor, ' text-anchor="middle" font-weight="600"'));
+    } else if (r.kind === "canteen") {
+      const tw = w * .26, th = h * .2, ty = y + h * .5 - th / 2;
+      out.push(`<rect x="${n(x + w * .1)}" y="${n(ty)}" width="${n(tw * .8)}" height="${n(th)}" rx="3" fill="#f4f1ec" stroke="#9aa0a8"/><rect x="${n(x + w * .6)}" y="${n(ty)}" width="${n(tw)}" height="${n(th)}" rx="3" fill="#b07a4f"/><rect x="${n(x + w * .36)}" y="${n(y + h * .66)}" width="${n(w * .08)}" height="${n(h * .18)}" fill="#1d4ed8"/>`);
+      for (let i = 0; i < 6; i++) out.push(`<circle cx="${n(x + w * .11 + i * tw * .8 / 5.5)}" cy="${n(ty - 6)}" r="3" fill="${["#14b8a6", "#f59e0b", "#ec4899", "#6366f1"][i % 4]}"/>`);
+      if (mode === "full") out.push(txt(x + w - 8, y + 18, T("HUZUR"), "#0f766e", hc, ' text-anchor="end" font-weight="700"'));
+    } else if (r.kind === "crisis") {
+      const mn = Math.min(w, h), ccx = x + w / 2, ccy = y + h * (mode === "full" ? .58 : .5);
+      out.push(`<circle cx="${n(ccx)}" cy="${n(ccy)}" r="${n(mn * .22)}" fill="#0b1220" stroke="#ef4444" stroke-width="2"/>` + yinyang(ccx, ccy, mn * .08, "#1e293b", "#e2e8f0"));
+      for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; out.push(`<circle cx="${n(ccx + Math.cos(an) * mn * .3)}" cy="${n(ccy + Math.sin(an) * mn * .3)}" r="${n(mn * .04)}" fill="#64748b"/>`); }
+    }
+    if (r.kind === "balcony") {
+      out.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h * .45)}" fill="#6b8f71" opacity=".35"/><path d="M${n(x)} ${n(y + h * .45)}H${n(x + w)}" stroke="#7c5a3a" stroke-width="2" stroke-dasharray="4 3"/>`);
+      for (let i = 0; i < 7; i++) out.push(`<circle cx="${n(x + w * (.1 + i * .13))}" cy="${n(y + h * .62 + Math.sin(i) * 3)}" r="2.2" fill="#fbbf24"/>`);
+      out.push(`<path d="M${n(x)} ${n(y)}V${n(y + h)}H${n(x + w)}" fill="none" stroke="#9aa3ad" stroke-width="3"/>`);
+    } else if (r.kind === "portal") {
+      const pcx = x + w * .74, pcy = y + h * .52, pr = Math.min(w, h) * .2;
+      out.push(`<circle cx="${n(pcx)}" cy="${n(pcy)}" r="${n(pr)}" fill="#6d28d9" stroke="#4c1d95" stroke-width="3"/><circle cx="${n(pcx)}" cy="${n(pcy)}" r="${n(pr * .55)}" fill="#a5b4fc"/><circle cx="${n(pcx)}" cy="${n(pcy)}" r="${n(pr * .2)}" fill="#eef2ff"/>`);
+    } else if (r.kind === "makam") {
+      out.push(`<rect x="${n(x + w * .62)}" y="${n(y + h * .16)}" width="${n(w * .2)}" height="${n(h * .14)}" fill="#e30a17"/><circle cx="${n(x + w * .69)}" cy="${n(y + h * .23)}" r="${n(h * .045)}" fill="#fff"/><circle cx="${n(x + w * .7)}" cy="${n(y + h * .23)}" r="${n(h * .036)}" fill="#e30a17"/>`);
+    }
+    if (r.kind === "cats") for (let i = 0; i < 3; i++) out.push(`<ellipse cx="${n(x + w * (.66 + i * .12))}" cy="${n(y + h * (mode === "full" ? .36 : .14))}" rx="${n(w * .05)}" ry="${n(h * .04)}" fill="#7c3aed" opacity=".7"/>`);
+    if (r.people) people(r, x, y, w, h, mode, tc, hc, out);
+    out.push(`</g>`);
+    if (r.id === "terapi") {
+      const s2 = Math.min(w, h) * .24, sx = x + w - s2 - 4, sy = y + 4, gs = sel === "gizli-oda";
+      out.push(`<g class="rm" data-id="gizli-oda" tabindex="0" role="button" aria-label="${T("Gizli oda")}"><title>${T("Gizli oda")}</title><rect class="wl" x="${n(sx)}" y="${n(sy)}" width="${n(s2)}" height="${n(s2)}" fill="${gs ? "var(--sel)" : "#2b2220"}" stroke="${gs ? "#141414" : "#5a3d2c"}" stroke-width="1.5"/>`);
+      for (let i = 1; i < 4; i++) out.push(`<path d="M${n(sx + 3)} ${n(sy + s2 * i / 4)}H${n(sx + s2 - 3)}" stroke="${gs ? "#141414" : "#6e4c36"}" stroke-width="1"/>`);
+      out.push(`<rect x="${n(sx + s2 * .34)}" y="${n(sy + s2 * .46)}" width="${n(s2 * .32)}" height="${n(s2 * .26)}" rx="1" fill="#d9a441"/><path d="M${n(sx + s2 * .4)} ${n(sy + s2 * .46)}v${n(-s2 * .08)}a${n(s2 * .1)} ${n(s2 * .1)} 0 0 1 ${n(s2 * .2)} 0v${n(s2 * .08)}" fill="none" stroke="#d9a441" stroke-width="1.4"/></g>`);
+    }
+  }
+  // silüetin dış çizgisi ve mandalanın dört kapısı
+  out.push(`<g fill="none" stroke="var(--ink)" stroke-width="${narrow ? 1.5 : 2.5}">${MASK.map(([a, b], r) => {
+    const p = MASK[r - 1], q = MASK[r + 1];
+    const y0 = p && p[0] < a ? Y(r) : Y(r) - g, y1 = q && q[0] < a ? Y(r) + Rh : Y(r) + Rh + g;
+    return `<path d="M${n(X(a) - g)} ${n(y0)}V${n(y1)}M${n(X(b) + R + g)} ${n(y0)}V${n(y1)}"/>`;
+  }).join("")}</g>`);
+  MASK.forEach(([a, b], r) => {
+    const top = r === 0 ? [a, b] : null, prev = MASK[r - 1], next = MASK[r + 1];
+    const yt = Y(r) - g, yb = Y(r) + Rh + g;
+    const seg = (x1, x2, yy) => out.push(`<path d="M${n(x1)} ${n(yy)}H${n(x2)}" stroke="var(--ink)" stroke-width="${narrow ? 1.5 : 2.5}"/>`);
+    if (top) seg(X(a) - g, X(b) + R + g, yt);
+    else if (prev[0] > a) { seg(X(a) - g, X(prev[0]) - g, yt); seg(X(prev[1]) + R + g, X(b) + R + g, yt); }
+    if (!next) { seg(X(a) - g, cx - R * .17, yb); seg(cx + R * .17, X(b) + R + g, yb); }
+    else if (next[0] > a) { seg(X(a) - g, X(next[0]) - g, yb); seg(X(next[1]) + R + g, X(b) + R + g, yb); }
+  });
+  for (const [gx2, gy2, vert] of [[cx, by - 1, 0], [bx - 1, cy, 1], [bx + bw + 1, cy, 1]]) out.push(vert ? `<rect x="${n(gx2 - 4)}" y="${n(gy2 - R * .2)}" width="8" height="${n(R * .4)}" rx="2" fill="#b48a3c"/>` : `<rect x="${n(gx2 - R * .2)}" y="${n(gy2 - 4)}" width="${n(R * .4)}" height="8" rx="2" fill="#b48a3c"/>`);
+  out.push(`<path d="M${n(cx - 6)} ${n(by + bh + 14)}l6 -7l6 7" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${n(cx)}" y="${n(by + bh + (narrow ? 26 : 30))}" fill="var(--ink)" text-anchor="middle" font-weight="600">${T("Giriş")}</text>`);
+  out.push(`<g id="cats">${CATS.map((c, i) => `<g class="cat" data-i="${i}">${catSvg(c, k)}</g>`).join("")}</g>`);
+  svg.innerHTML = out.join("");
+  // kediler: bahçe, kütüphane ve kantin bloğunun çevresindeki koridorda dolaşır
+  geo = { x0: X(3) - g / 2, y0: Y(2) - g / 2, x1: X(5) + R + g / 2, y1: Y(6) + Rh + g / 2, beds: [0, 1, 2].map((i) => [X(6) + R * (.66 + i * .12), Y(4) + Rh * (mode === "full" ? .36 : .14)]) };
+  placeCats(performance.now());
+}
+function ringPoint(d) {
+  const { x0, y0, x1, y1 } = geo, w = x1 - x0, h = y1 - y0, P = 2 * (w + h);
+  d = ((d % P) + P) % P;
+  if (d < w) return [x0 + d, y0, 1];
+  if ((d -= w) < h) return [x1, y0 + d, 1];
+  if ((d -= h) < w) return [x1 - d, y1, -1];
+  d -= w; return [x0, y1 - d, -1];
+}
+function placeCats(t) {
+  if (!geo) return;
+  svg.querySelectorAll(".cat").forEach((el, i) => {
+    const c = CATS[i];
+    if (reduce) { const [bx2, by2] = geo.beds[i]; el.setAttribute("transform", `translate(${n(bx2)} ${n(by2)})`); return; }
+    const P = 2 * (geo.x1 - geo.x0 + geo.y1 - geo.y0);
+    const [x, y, dir] = ringPoint(i * P / 3 + c.v * t / 1000);
+    el.setAttribute("transform", `translate(${n(x)} ${n(y)}) scale(${c.v < 0 ? -dir : dir} 1)`);
+  });
+}
+const loop = (t) => { placeCats(t); requestAnimationFrame(loop); };
+if (!reduce) requestAnimationFrame(loop);
+
+const card = document.getElementById("card");
+const lockSvg = `<svg class="lock" viewBox="0 0 84 84" aria-hidden="true"><rect x="6" y="6" width="72" height="72" fill="#2b2220"/><path d="M12 24H72M12 42H72M12 60H72" stroke="#6e4c36" stroke-width="2"/><rect x="28" y="38" width="28" height="22" rx="2" fill="#d9a441"/><path d="M33 38v-7a9 9 0 0 1 18 0v7" fill="none" stroke="#d9a441" stroke-width="4"/><circle cx="42" cy="48" r="3" fill="#2b2220"/></svg>`;
+function person(p) {
+  return `<section class="who"><div class="pp"><svg viewBox="0 0 64 64" aria-hidden="true">${mono(p, 32, 32, 30)}</svg><div><b>${p.star ? "★ " : ""}${pf(p, "name")}</b><span>${pf(p, "title")}</span></div></div><p>${pf(p, "does")}</p><dl><dt>${T("Kaynak")}</dt><dd>${pf(p, "src")}</dd>${p.pair ? `<dt>${T("Ekip eşi")}</dt><dd>${pf(p, "pair")}</dd>` : ""}${p.zaaf ? `<dt>${T("Zaaf")}</dt><dd>${pf(p, "zaaf")}</dd>` : ""}<dt>${T("İnternet")}</dt><dd>${p.net ? `<span class="on">${T("Açık")}</span>` : T("Kapalı")}</dd>${p.approve ? `<dt>${T("Not")}</dt><dd>${pf(p, "approve")}</dd>` : ""}<dt>${T("Klasörü")}</dt><dd>${p.folder === "—" ? "—" : `<code>${p.folder}</code>`}</dd><dt>Agent</dt><dd>${p.agent ? `<code>${pf(p, "agent")}</code>` : p.g === "kor" ? T("Ofisin hayvanı (agent değil)") : `<span class="soon">${T("Henüz eklenmedi")}</span>`}</dd></dl></section>`;
+}
+function renderCard() {
+  const r = RM[sel] || RM.lobi;
+  let h = `<h2>${rf(r, "name")}</h2><p class="rd">${rf(r, "desc")}</p>`;
+  if (r.secret) h = `<h2>${rf(r, "name")}</h2>${lockSvg}<p class="rd">${rf(r, "desc")}</p><dl><dt>${T("Nasıl girilir")}</dt><dd>${lang === "en" ? UI_EN.SECRET_HOW : "Kendi terminalinde <code>araclar/bodrum</code>, ya da ofiste kitaplığa tıklayıp şifreni yazarak."}</dd><dt>${T("Kayıtlar")}</dt><dd>${T("Şifreli kasa")}, <code>Arsiv/.kasa/</code></dd></dl>`;
+  if (r.skill) h += `<p><code>/paws-in-control:yeni-agent &lt;${lang === "en" ? "role" : "rol"}&gt;</code></p>`;
+  if (r.kind === "lounge" || r.kind === "cats") h += `<ul class="cats">${CATS.map((c) => `<li><span class="sw" style="background:${c.c}"></span><span><b>${c.name}</b>, ${cf(c, "note")}. ${cf(c, "guard")}</span></li>`).join("")}</ul>`;
+  if (r.kind === "garden") h += `<p class="rd" style="margin:0">${lang === "en" ? UI_EN.GARDEN : "Batı yarısı Batman'in (gece, düzen), doğu yarısı Joker'in (gündüz, kaos). Kuzeydeki karanlık başta aydınlık, güneydeki aydınlık başta karanlık bir nokta var."}</p>`;
+  if (r.kind === "crisis") h += `<p class="rd" style="margin:0">${lang === "en" ? UI_EN.CRISIS : "🟠 Turuncu alarmda Batman, Lucius, Gilfoyle, The Watcher, Dwight, John Wick ve ilgili karakter burada toplanır; tuzak alarmında Joker de gelir."}</p>`;
+  if (r.kind === "wick") h += [PP.max, PP.duke].map(person).join("");
+  if (r.kind === "cats") h += person(PP.kediler);
+  if (r.people) h += r.people.map((pid) => person(PP[pid])).join("");
+  card.innerHTML = h;
+}
+const rows = document.getElementById("rows"), none = document.getElementById("none");
+function renderRows() {
+  const list = PEOPLE.filter(matches);
+  rows.innerHTML = list.map((p) => `<tr data-id="${p.room}" tabindex="0" class="${p.room === sel ? "cur" : ""}"><td class="nm" data-l="${T("Karakter")}">${p.star ? "★ " : ""}${pf(p, "name")}<span class="src">${pf(p, "src")}</span></td><td data-l="${T("Unvan")}">${pf(p, "title")}</td><td data-l="${T("Oda")}">${rf(RM[p.room], "name")}</td><td data-l="${T("İnternet")}">${p.net ? `<span class="on">${T("Açık")}</span>` : T("Kapalı")}</td><td data-l="${T("Ne yapar")}">${pf(p, "one")}</td></tr>`).join("");
+  none.hidden = list.length > 0;
+}
+function select(id, from) {
+  if (!RM[id]) return;
+  sel = id; draw(); renderCard(); renderRows();
+  if (location.hash.slice(1) !== id) { try { history.replaceState(null, "", "#" + id); } catch (e) { location.hash = id; } }
+  if (from === "table") { const r = fig.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) fig.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  if (from === "plan" && innerWidth <= 900) { const c = card.getBoundingClientRect(); if (c.top > innerHeight - 80) card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }
+}
+svg.addEventListener("click", (e) => { const el = e.target.closest("[data-id]"); if (el) select(el.dataset.id, "plan"); });
+svg.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const el = e.target.closest("[data-id]"); if (el) { e.preventDefault(); select(el.dataset.id, "plan"); } });
+rows.addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) select(tr.dataset.id, "table"); });
+rows.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr[data-id]"); if (tr) { e.preventDefault(); select(tr.dataset.id, "table"); } });
+const chips = document.getElementById("chips");
+function renderChips() { chips.innerHTML = GROUPS.map(([id, label]) => `<button type="button" class="chip" data-g="${id}" aria-pressed="${id === group}">${lang === "en" ? GROUPS_EN[id] : label}</button>`).join(""); }
+renderChips();
+chips.addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; group = b.dataset.g; chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.g === group)); draw(); renderRows(); });
+const qEl = document.getElementById("q");
+qEl.addEventListener("input", (e) => { query = e.target.value.trim().toLocaleLowerCase(loc()); draw(); renderRows(); });
+function setLang(l) {
+  if (l !== "tr" && l !== "en") return;
+  lang = l;
+  try { localStorage.setItem("ao-guide-lang", l); } catch (e) {}
+  applyStatic(); renderChips();
+  query = qEl.value.trim().toLocaleLowerCase(loc());
+  draw(); renderCard(); renderRows();
+}
+document.querySelectorAll(".lang [data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && id !== sel && RM[id]) select(id); });
+const start = location.hash.slice(1);
+if (RM[start]) sel = start;
+const ro = new ResizeObserver(draw); ro.observe(fig);
+applyStatic();
+draw(); renderCard(); renderRows();
+}
+</script>
+</body>
+</html>
