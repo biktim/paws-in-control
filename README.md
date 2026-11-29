@@ -115,7 +115,7 @@ In **Live** mode agents stay at their desks by default. Now and then they take s
 | Folder | Contents |
 |---|---|
 | `plugin/` | The Claude Code plugin: hooks, the gate, the local server, commands and the built 3D page (`plugin/ui`) |
-| `ofis-sablonu/` | The office template: 29 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
+| `ofis-sablonu/` | The office template: 30 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
 | `app/` | Source of the 3D page (React + react-three-fiber). `npm install && npm run build` rebuilds `plugin/ui` |
 | `blender/` | Blender script and its guide |
 | `docs/` | The guide site (works as GitHub Pages: Settings → Pages → `main` / `docs`) |
