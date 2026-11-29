@@ -106,7 +106,7 @@ the file is prepared in the browser and is saved only to this computer. To see t
 | 7 | 🌿 **Balcony** · Door (Dwight Schrute) · **Lobby** (Pam Beesly) · 🛋 **Divan Room** (Sigmund Freud) · ⚽ **Morale Room** (Ted Lasso) |
 | south tip | **Entrance hall** (main gate) |
 
-- **29 characters, each with their own room; no hierarchy.** Titles are only roles. The ★ key roles (the cats, Max, Duke, Atatürk,
+- **30 characters, each with their own room; no hierarchy.** Titles are only roles. The ★ key roles (the cats, Max, Duke, Atatürk,
   John Wick, Joker, Batman, Lucius, Mr. Robot, Buddha, Giles) are not ranks; they exist only for approval and coordination when needed.
 - **The Peace Constitution** lives in the office as `ANAYASA.md`; in a disagreement it is the first source to open. Its essence: peace first, respect at the core.
 - **Chief Protectors:** the three cats (Duman, Tarçın, Pamuk) are the office's guardrails and trap setters; the dogs **Max and Duke** walk around John
