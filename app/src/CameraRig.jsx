@@ -20,6 +20,8 @@ export function goEntrance(auto) {
   const [x, z] = L.toWorld(L.bossStart ?? [13, 10.5]);
   S().setCamGoal({ ...goal([x + 3, 0, z - 6], 30), kind: 'entrance' });
 }
+// Klavye/düğme gezintisi başladı: açılış uçuşu araya girmesin, süren hedefe süzülme dursun.
+export function userTouched() { touched = true; if (S().camGoal) S().setCamGoal(null); }
 export function goOverview(e) {
   if (e) touched = true;
   S().setCamGoal({ kind: 'overview' });

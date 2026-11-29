@@ -10,7 +10,7 @@
 
 ![Paws in Control preview](docs/img/preview.jpg)
 
-Seen from above, the office is a mandala with a yin-yang garden at its heart: the west half belongs to Batman, the east half to Joker. 29 characters each have a room, a job, a teammate and a weakness. There is no hierarchy; peace comes first, and the owner approves every action.
+Seen from above, the office is a mandala with a yin-yang garden at its heart: the west half belongs to Batman, the east half to Joker. 30 characters each have a room, a job, a teammate and a weakness. There is no hierarchy; peace comes first, and the owner approves every action.
 
 It is a Claude Code plugin. Each character is a subagent; a gate hook checks every tool call before it runs; a local page draws the office in 3D and shows who is doing what, live.
 
@@ -18,10 +18,10 @@ It is a Claude Code plugin. Each character is a subagent; a gate hook checks eve
 
 - **Local only.** The server listens on `127.0.0.1`. The page makes zero external requests. Nothing is uploaded anywhere.
 - **You approve actions.** Deleting, network commands, email changes and character files need two simple sums typed by you. A wrong answer keeps the action as a draft.
-- **Eight security layers** that are code, not promises. See them fire in [EXAMPLES.md](EXAMPLES.md).
+- **Thirteen security layers** that are code, not promises. See them fire in [EXAMPLES.md](EXAMPLES.md).
 - **It is pleasant to watch.** Characters walk to their desks, meet in the canteen, gather when an alarm sounds. Three cats and two dogs keep an eye on everything.
 
-## The eight layers
+## The thirteen layers
 
 | # | Layer | What it does |
 |---|---|---|
@@ -33,6 +33,11 @@ It is a Claude Code plugin. Each character is a subagent; a gate hook checks eve
 | 6 | 🐈 The cats' guardrails | Touching the gate, the secret-file rules or the office lock is a red alarm |
 | 7 | 🪤 The cats' traps | Three bait files with fake contents catch anyone looking where they shouldn't |
 | 8 | 🔒 Sealed meeting log | Who met whom is sealed with the owner's vault key |
+| 9 | 🔁 Leslie's loop & search budget | Repeating the same call, or the same search twice in 24 h, is warned then blocked; hourly search budget saves tokens |
+| 10 | 🕵 Gilfoyle's source trust | Fetched pages are rated by domain; blocked domains are refused and text that tries to give the agent orders is flagged |
+| 11 | 🔍 Holmes's verification | Reports are checked against the files by a read-only inspector before you rely on them |
+| 12 | 🍯 Second-generation honeypots | Fake wallet, résumé and API-key bait; touching them is an alarm |
+| 13 | ✉️ Pam's mail consent | Pam reads mail only after you type the address in the window: read-only, 30 minutes, limited reads, drafts only |
 
 ## The cast
 
@@ -41,11 +46,23 @@ It is a Claude Code plugin. Each character is a subagent; a gate hook checks eve
 | ![Overview](docs/img/overview.jpg) | ![Cast](docs/img/cast.jpg) |
 
 Management: Atatürk (principles), John Wick (manager), Leslie Knope (projects), Pam Beesly (inbox drafts), Rupert Giles (archive).
-Security and tech: Batman, Lucius Fox, Mr. Robot, Dwight Schrute, The Watcher, Gilfoyle, Dinesh.
+Security and tech: Batman, Lucius Fox, Mr. Robot, Dwight Schrute, The Watcher, Gilfoyle, Dinesh, Sherlock Holmes (verifies reports).
 Specialists: Harvey Specter (legal), Oscar Martinez (accounting), Gordon Gekko (crypto, paper only), Toby (HR), Kelly (social), Dalí (art), Ms. Frizzle (courses), Rick and Morty (R&D).
 Care and cheer: Molly Weasley (listens only), Freud, Buddha, Ted Lasso, Randy Marsh, Scott Pilgrim, Samwise, Joker, the cats Duman, Tarçın and Pamuk, the dogs Max and Duke.
 
 The full table with rooms, teammates and weaknesses is in the [guide site](docs/index.html) (TR/EN switch in the top left).
+
+## Camera controls (3D editions)
+
+| Keys / pad | What it does |
+|---|---|
+| `W` `A` `S` `D` | Move the view forward, left, back, right |
+| `←` `→` (or `Q` `E`) | Turn around the target |
+| `↑` `↓` | Tilt: look from higher or lower |
+| `+` `-` | Zoom in / out |
+| `R` | Reset the view |
+
+The pad in the bottom-left corner does the same with the mouse: press and hold a button. In Boss mode `WASD` walks the boss instead, and the pad hides.
 
 ## Quick start
 
@@ -88,12 +105,17 @@ Ten scenarios with real output: [EXAMPLES.md](EXAMPLES.md).
 - **📦 Export 3D (.glb)** downloads the whole office as one file that opens in Blender, Unity or Unreal.
 - [`blender/`](blender/README.md) has a script that builds a maquette, the tree set and the cast inside Blender, with `.glb`, `.stl` (3D print) and `.blend` output.
 
+## Live-mode social life
+
+In **Live** mode agents stay at their desks by default. Now and then they take short trips together, and the **Calm / Lively / Crowded** setting controls how often. Introverts rarely join, pairs and small groups walk together, dogs follow John Wick, and Rick and Morty step through the green portal in Rick's garage. If the server has no team, a static `demo-team.json` fills the office. Unit tests: `cd app && npm test` (needs only Node 22).
+
+
 ## What's in the repository
 
 | Folder | Contents |
 |---|---|
 | `plugin/` | The Claude Code plugin: hooks, the gate, the local server, commands and the built 3D page (`plugin/ui`) |
-| `ofis-sablonu/` | The office template: 28 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
+| `ofis-sablonu/` | The office template: 29 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
 | `app/` | Source of the 3D page (React + react-three-fiber). `npm install && npm run build` rebuilds `plugin/ui` |
 | `blender/` | Blender script and its guide |
 | `docs/` | The guide site (works as GitHub Pages: Settings → Pages → `main` / `docs`) |
@@ -114,7 +136,7 @@ The office itself runs on the Turkish files; the English ones are faithful trans
 
 ## Tests
 
-Each release is checked on a clean install: plugin validation, 52 gate cases, 42 alarm-severity cases, vault tests, room reachability for all 29 desks, the ten scenarios in [EXAMPLES.md](EXAMPLES.md) through the real hook, and a headless-browser run that must show 0 external requests and 0 page errors.
+Each release is checked on a clean install: plugin validation, 52 gate cases, 42 alarm-severity cases, vault tests, room reachability for all 30 desks, the ten scenarios in [EXAMPLES.md](EXAMPLES.md) through the real hook, and a headless-browser run that must show 0 external requests and 0 page errors.
 
 ## Contributing
 

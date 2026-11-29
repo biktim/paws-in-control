@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, SoftShadows } from '@react-three/drei';
+import NavRig from './NavRig.jsx';
 import CameraRig, { goEntrance, goOverview, goArchive, goTop } from './CameraRig.jsx';
 import Modals from './Modals.jsx';
 import { startRoutines, startMeeting, endMeeting } from './routines.js';
+import { startSocial } from './social.js';
+import { loadDemoTeam } from './demo.js';
 import { triggerScatter } from './Cats.jsx';
 import { demoAlarm, demoCat } from './alarms.js';
 import Office from './Office.jsx';
 import Agent from './Agent.jsx';
 import { useOffice } from './store.js';
+import NavPad from './NavPad.jsx';
 import { SEV, SEV_LOWER, LEVELS, rank, visibleSev, atLeast, maxSev } from './severity.js';
 import { tr, lang, setLang, LANGS, LOCALE, STATE_LABEL, SERVICE_LABEL } from './i18n.js';
 import { startSim, stopSim } from './sim.js';
@@ -64,6 +68,20 @@ async function runDemo() {
     }
     await new Promise((r) => setTimeout(r, ev.hook === 'Service' && ev.state === 'down' ? 7000 : 1800));
   }
+}
+
+function SocialRow() {
+  const { social, setSocial, mode } = useOffice();
+  if (mode !== 'live') return null; // simülasyonun kendi molaları var
+  return (
+    <div className="theme-row" role="group" aria-label={tr('Activity')} style={{ marginTop: 8 }}>
+      <div className="seg seg3">
+        {[['calm', tr('Calm')], ['normal', tr('Lively')], ['busy', tr('Crowded')]].map(([k, l]) => (
+          <button key={k} className={social === k ? 'on' : ''} aria-pressed={social === k} onClick={() => setSocial(k)} title={tr('Activity')}>{l}</button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function SunRow() {
@@ -257,6 +275,7 @@ function CameraButtons() {
         <button onClick={goEntrance}>🚪 {tr('Entrance')}</button>
         <button onClick={goOverview}>🗺 {tr('Overview')}</button>
         {hasHall && <button onClick={goArchive}>📜 {tr('Archive')}</button>}
+        <button onClick={() => useOffice.getState().setMailPrompt(true)} title={tr('Pam — mail permission')}>✉️ {tr('Mail')}</button>
         <button onClick={goTop} title={tr('Top view')}>☯ {tr('Mandala')}</button>
       </div>
       <div className="cam-row two">
@@ -284,6 +303,7 @@ const DEMO_SECURITY = {
   traps: [{ cat: 'Duman' }, { cat: 'Tarçın' }, { cat: 'Pamuk' }],
   integrity: { files: 61, changes: [] }, chain: { ok: true, lines: 128 },
   cats: [{ cat: 'Duman', ok: true }, { cat: 'Tarçın', ok: true }, { cat: 'Pamuk', ok: true }],
+  guard: { blocks: 3, traps: 0, injections: 0, loops: 0, cats: 0, allowed: 41, search: { used: 6, budget: 20 }, loopEnabled: true, mail: { active: false } },
 };
 function SecurityPanel() {
   const live = useOffice((s) => s.security);
@@ -292,6 +312,7 @@ function SecurityPanel() {
   const ok = (v) => (v ? '✓' : '✗');
   const trapAlarms = alarms.filter((a) => a.trap).length;
   const last = s.integrity?.changes?.[0];
+  const g = s.guard;
   const rows = [
     ['🚪', tr('Gate (Dwight)'), s.gate ? tr('on') : tr('OFF'), s.gate],
     ['🌐', tr('Internet'), (s.internet || []).join(', ') || tr('nobody'), true],
@@ -301,6 +322,13 @@ function SecurityPanel() {
     ['🐈', tr('Cats'), (s.cats || []).map((c) => `${c.cat} ${ok(c.ok)}`).join(' · '), (s.cats || []).every((c) => c.ok)],
     ['🪤', tr('Traps'), tr('{n} set', { n: (s.traps || []).length }) + (trapAlarms ? ` · ${tr('{n} caught', { n: trapAlarms })}` : ''), !trapAlarms],
     ['🔒', tr('Meeting log'), s.vault === false ? tr('vault not set up') : tr('sealed'), s.vault !== false],
+    ...(g ? [
+      ['🔁', tr("Leslie's loop & search budget"), g.loopEnabled ? `${tr('searches')} ${g.search.used}/${g.search.budget} · ${tr('loop warnings')} ${g.loops}` : tr('OFF'), g.loopEnabled && g.search.used < g.search.budget],
+      ['🕵', tr("Gilfoyle's source trust"), `${tr('blocked today')} ${g.blocks} · ${tr('injection flags')} ${g.injections}`, g.injections === 0],
+      ['🔍', tr("Holmes's verification"), tr('on call (John Wick or Leslie)'), true],
+      ['🍯', tr('Second-generation honeypots'), g.traps ? tr('{n} caught', { n: g.traps }) : tr('quiet'), !g.traps],
+      ['✉️', tr("Pam's mail consent"), g.mail?.active ? `${g.mail.address} · ${g.mail.callsLeft} ${tr('reads left')}` : tr('closed'), true],
+    ] : []),
   ];
   const allOk = rows.every((r) => r[3]);
   return (
@@ -360,6 +388,7 @@ function Panel() {
         <BossRow />
         <ErrorSettings />
         <SunRow />
+        <SocialRow />
       </div>
 
       <div className="scroll">
@@ -482,6 +511,7 @@ export default function App() {
   useEffect(() => {
     startSun();
     startRoutines();
+    startSocial();
     if (replayUrl()) return;
     // jamoa: loyiha sozlamasi yoki .claude/agents (server ishlayotgan bo'lsa)
     resolveServer().then((base) => fetch(`${base}/team`, { signal: AbortSignal.timeout(1500) }))
@@ -492,7 +522,7 @@ export default function App() {
         if (j.project) useOffice.setState({ project: j.project });
         if (j.severity) useOffice.getState().setServerSeverity(j.severity); // .agent-office.json standartlari
       })
-      .catch(() => {});
+      .catch(() => { loadDemoTeam(); }); // sunucu yoksa (statik demo): ./demo-team.json
   }, []);
   const replay = replayUrl();
   useEffect(() => {
@@ -525,12 +555,14 @@ export default function App() {
           {ids.split(',').map((id) => <Agent key={id} id={id} />)}
           <OrbitControls makeDefault target={[0, 0, 0.5]} maxPolarAngle={1.2} minDistance={6} maxDistance={Math.max(45, W * 2.2)} enableDamping dampingFactor={0.08} />
           <CameraRig />
+          <NavRig />
           <BossController />
           <CinemaCamera />
           <Effects />
         </Canvas>
         <AlertBanner />
         <BossHud />
+        <NavPad />
         <Modals />
       </div>
       <Panel />

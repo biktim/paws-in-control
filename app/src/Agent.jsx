@@ -83,6 +83,7 @@ export default function Agent({ id }) {
     }
 
     const [wx, wz] = toWorld([pos.x, pos.z]);
+    root.current.visible = !a.hidden; // Rick ve Morty portaldan geçerken görünmez
     root.current.position.set(wx, 0, wz);
     root.current.rotation.y = pos.rot;
     const panic = a.state === 'panic';

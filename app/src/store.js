@@ -32,7 +32,8 @@ function makeAgent(def, L, index, inLounge) {
   const deskId = def.id === 'manager' ? 'manager' : (L.desks[def.id] ? def.id : null);
   const spots = L.lounge.spots;
   const stays = staysAtDesk(def) && deskId;
-  const start = def.spawn ?? (inLounge && def.id !== 'manager' && !stays ? spots[index % spots.length] : L.desks[deskId]?.seat ?? spots[0]);
+  // canlıda da herkes kendi masasında başlar; kantine yalnızca sosyal rutin (social.js) çıkarır
+  const start = def.spawn ?? L.desks[deskId]?.seat ?? spots[index % spots.length];
   positions[def.id] = { x: start[0], z: start[1], rot: Math.PI };
   inLounge = inLounge && !stays;
   return {
@@ -90,6 +91,8 @@ export const useOffice = create((set, get) => ({
   // gizli oda
   secretPrompt: false, secretOpen: false, secretActive: false, secretEntries: null,
   setSecretPrompt: (secretPrompt) => set({ secretPrompt }),
+  mailPrompt: false,
+  setMailPrompt: (mailPrompt) => set({ mailPrompt }),
   setSecretOpen: (secretOpen, secretEntries = null) => set({ secretOpen, secretEntries: secretOpen ? secretEntries : null }),
   // onay bekleyen işler (toplama işlemiyle iki kez onay)
   approvals: [],
@@ -134,6 +137,9 @@ export const useOffice = create((set, get) => ({
     const L = get().layout;
     set({ mode, agents: agentsFor(get().team, L, mode === 'live'), feed: [], services: {}, issues: {}, selected: null });
   },
+  social: (() => { try { const v = localStorage.getItem('paws-social'); return v === 'normal' || v === 'busy' ? v : 'calm'; } catch { return 'calm'; } })(),
+  setSocial: (v) => { if (!['calm', 'normal', 'busy'].includes(v)) return; try { localStorage.setItem('paws-social', v); } catch {} set({ social: v }); },
+  portal: null, setPortal: (portal) => set({ portal }), // Rick'in portalı açıkken { until }
   setConn: (conn) => set({ conn }),
   setThemeMode: (themeMode) => set({ themeMode, timeOffsetH: 0 }),
   setTimeOffset: (timeOffsetH) => set({ timeOffsetH }),
@@ -205,6 +211,7 @@ export const useOffice = create((set, get) => ({
     const a = get().agents[id];
     if (!a) return;
     if (staysAtDesk(get().team.find((r) => r.id === id))) { get().goToDesk(id, { state: 'working' }); return; }
+    if (get().mode === 'live') { get().goToDesk(id, after); return; } // canlıda boştakiler masasında bekler
     const spots = get().layout.lounge.spots;
     get().goTo(id, spots[a.index % spots.length], after);
   },
