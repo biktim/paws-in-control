@@ -10,6 +10,7 @@ import Cats from './Cats.jsx';
 import Dogs from './Dogs.jsx';
 import Nature from './Nature.jsx';
 import Lineup from './Lineup.jsx';
+import Portal3D from './Portal3D.jsx';
 import { useStoneTexture } from './ArchiveDecor.jsx';
 import { tr } from './i18n.js';
 import { goRoom } from './CameraRig.jsx';
@@ -619,6 +620,7 @@ export default function Office() {
       <Lounge L={L} />
       {L.decor.map((d, i) => <Decor key={`${L.key}-${i}`} L={L} item={d} />)}
       <Plants L={L} />
+      <Portal3D L={L} />
       <Cats L={L} />
       <Dogs L={L} />
       <Nature />
