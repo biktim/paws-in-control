@@ -10,7 +10,7 @@ Claude Code için, **yalnızca senin bilgisayarında çalışan**, Türkçe bir 
 | `plugin/` | Claude Code eklentisi: yerel sunucu, kapı nöbetçisi, onay sistemi, şifreli kasa, arşiv, hazır derlenmiş 3D arayüz |
 | `office-template/` | Senin ofis klasörün: 32 karakter agent'ı (+ ana Claude), ayarlar, `CLAUDE.md`, `ANAYASA.md` (Huzur Anayasası), `ArGe/`, `araclar/` (terapi, divan, gizli oda, kasa), `zamanlayici/` (kripto, haftalık toplantı) |
 | `app/` | 3D arayüzün kaynak kodu (incelemek ya da yeniden derlemek istersen) |
-| `ORNEKLER.md` · `EXAMPLES.md` | Gerçek çıktılarıyla 10 senaryo (Türkçe ve İngilizce) |
+| `EXAMPLES.tr.md` · `EXAMPLES.md` | Gerçek çıktılarıyla 10 senaryo (Türkçe ve İngilizce) |
 | `README.md` · `README.tr.md` · `SECURITY.md` · `docs/` | GitHub için tanıtım, güvenlik notları ve rehber sitesi; `docs/en/` Türkçe belgelerin İngilizce çevirileri |
 | `blender/` | Ofisi Blender'da sıfırdan kuran betik: maket, ağaç seti, kadro figürleri; `.glb`, `.stl` (3D baskı), `.blend` çıktısı. Ayrıntı: `blender/README.md` |
 

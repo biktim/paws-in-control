@@ -12,7 +12,7 @@ It is an adaptation built on [GENERAL009/Agent-Office](https://github.com/GENERA
 | `plugin/` | The Claude Code plugin: local server, door guard, approval system, encrypted vault, archive, pre-built 3D interface |
 | `office-template/` | Your office folder: 32 character agents (+ the main Claude), settings, `CLAUDE.md`, `ANAYASA.md` (the Peace Constitution), `ArGe/`, `araclar/` (therapy, divan, secret room, vault), `zamanlayici/` (crypto, weekly meeting) |
 | `app/` | Source code of the 3D interface (if you want to inspect or rebuild it) |
-| `ORNEKLER.md` · `EXAMPLES.md` | 10 scenarios with real output (Turkish and English) |
+| `EXAMPLES.tr.md` · `EXAMPLES.md` | 10 scenarios with real output (Turkish and English) |
 | `README.md` · `README.tr.md` · `SECURITY.md` · `docs/` | Introduction for GitHub, security notes and the guide site |
 | `blender/` | A script that builds the office from scratch in Blender: maquette, tree set, cast figures; `.glb`, `.stl` (3D print), `.blend` output. Details: `blender/README.md` |
 
