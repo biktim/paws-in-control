@@ -10,7 +10,7 @@ It is an adaptation built on [GENERAL009/Agent-Office](https://github.com/GENERA
 | Folder | What it's for |
 | --- | --- |
 | `plugin/` | The Claude Code plugin: local server, door guard, approval system, encrypted vault, archive, pre-built 3D interface |
-| `ofis-sablonu/` | Your office folder: 28 character agents (+ the main Claude), settings, `CLAUDE.md`, `ANAYASA.md` (the Peace Constitution), `ArGe/`, `araclar/` (therapy, divan, secret room, vault), `zamanlayici/` (crypto, weekly meeting) |
+| `ofis-sablonu/` | Your office folder: 32 character agents (+ the main Claude), settings, `CLAUDE.md`, `ANAYASA.md` (the Peace Constitution), `ArGe/`, `araclar/` (therapy, divan, secret room, vault), `zamanlayici/` (crypto, weekly meeting) |
 | `app/` | Source code of the 3D interface (if you want to inspect or rebuild it) |
 | `ORNEKLER.md` · `EXAMPLES.md` | 10 scenarios with real output (Turkish and English) |
 | `README.md` · `README.tr.md` · `SECURITY.md` · `docs/` | Introduction for GitHub, security notes and the guide site |
@@ -106,7 +106,7 @@ the file is prepared in the browser and is saved only to this computer. To see t
 | 7 | 🌿 **Balcony** · Door (Dwight Schrute) · **Lobby** (Pam Beesly) · 🛋 **Divan Room** (Sigmund Freud) · ⚽ **Morale Room** (Ted Lasso) |
 | south tip | **Entrance hall** (main gate) |
 
-- **30 characters, each with their own room; no hierarchy.** Titles are only roles. The ★ key roles (the cats, Max, Duke, Atatürk,
+- **33 characters, each with their own room; no hierarchy.** Titles are only roles. The ★ key roles (the cats, Max, Duke, Atatürk,
   John Wick, Joker, Batman, Lucius, Mr. Robot, Buddha, Giles) are not ranks; they exist only for approval and coordination when needed.
 - **The Peace Constitution** lives in the office as `ANAYASA.md`; in a disagreement it is the first source to open. Its essence: peace first, respect at the core.
 - **Chief Protectors:** the three cats (Duman, Tarçın, Pamuk) are the office's guardrails and trap setters; the dogs **Max and Duke** walk around John
