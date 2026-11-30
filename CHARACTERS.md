@@ -1,8 +1,8 @@
-# Paws in Control — Karakterler / Characters (v1.0.1)
+# Paws in Control — Karakterler / Characters (v1.1.0)
 
-> 🇹🇷 **Sürüm 1.0.1** · Bu dosya ana referans dosyasından (`characters.json`) oluşturulmuştur. İsteyen geliştirebilir: haritadaki tüm odalar doludur (yeni bir karakter yeni bir oda ister), karakterlere istenirse skill eklenebilir (geliştiricilere kalmış) ve dileyen, dilediği yardımcı karakteri ekleyerek kadroyu genişletebilir.
+> 🇹🇷 **Sürüm 1.1.0** · Bu dosya ana referans dosyasından (`characters.json`) oluşturulmuştur. İsteyen geliştirebilir: haritadaki tüm odalar doludur (yeni bir karakter yeni bir oda ister), karakterlere istenirse skill eklenebilir (geliştiricilere kalmış) ve dileyen, dilediği yardımcı karakteri ekleyerek kadroyu genişletebilir.
 >
-> 🇬🇧 **Version 1.0.1** · This file is generated from the main reference file (`characters.json`). Anyone may build on it: every room on the map is taken (a new character needs a new room), skills can be added to the characters if wanted (up to the developers), and anyone can extend the cast by adding whatever helper character they like.
+> 🇬🇧 **Version 1.1.0** · This file is generated from the main reference file (`characters.json`). Anyone may build on it: every room on the map is taken (a new character needs a new room), skills can be added to the characters if wanted (up to the developers), and anyone can extend the cast by adding whatever helper character they like.
 
 **🌐 Dil / Language:** [🇹🇷 Türkçe](#türkçe) · [🇬🇧 English](#english)
 

@@ -1,4 +1,4 @@
-# 🐾 Paws in Control — Kurulum ve Kullanım (v1.0.1)
+# 🐾 Paws in Control — Kurulum ve Kullanım (v1.1.0)
 
 Claude Code için, **yalnızca senin bilgisayarında çalışan**, Türkçe bir 3D ajan ofisi.
 [GENERAL009/Agent-Office](https://github.com/GENERAL009/Agent-Office) (MIT) üzerine kurulmuş, güvenlik için baştan elden geçirilmiş bir uyarlamadır.
@@ -389,6 +389,8 @@ claude plugin marketplace remove paws-in-control
 ---
 
 ## Orijinal projeye göre neler değişti?
+
+- **v1.1.0:** Sherlock Holmes ve Nedensel Üçlü (Dr. House, Doctor Strange, Billy Beane) ekibe katıldı: 33 karakter, tüm odalar dolu. Beş yeni güvenlik katmanı (toplam 13), salt okunur e-posta onay penceresi, kamera gezinmesi ve İngilizce üst seviye dosya adları (`office-template/`, `CHARACTERS.md`, `SETUP.md`).
 
 - **Güvenlik:** CORS kaldırıldı; erişim anahtarı, HttpOnly çerez, Host/Origin kontrolü, sıkı CSP; Docker izleme kapalı; sunucu yalnızca ofis klasöründe kendiliğinden açılıyor.
 - **Dış istekler:** Google Fonts, konum servisleri ve sunrise-sunset.org çıkarıldı; premium ofis kaldırıldı.

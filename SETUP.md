@@ -1,4 +1,4 @@
-# 🐾 Paws in Control — Setup and Use (v1.0.1)
+# 🐾 Paws in Control — Setup and Use (v1.1.0)
 
 > English translation of [`SETUP.tr.md`](SETUP.tr.md). File, folder and command names are kept exactly as they are in the project (Turkish).
 
@@ -391,6 +391,8 @@ If you like, you can also delete the `~/.agent-office` folder (the vault key is 
 ---
 
 ## What changed compared with the original project?
+
+- **v1.1.0:** Sherlock Holmes and the Causal Trio (Dr. House, Doctor Strange, Billy Beane) join the crew: 33 characters, every room taken. Five new security layers (13 in total), the read-only mail consent window, camera navigation, and English top-level file names (`office-template/`, `CHARACTERS.md`, `SETUP.md`).
 
 - **Security:** CORS removed; access key, HttpOnly cookie, Host/Origin check, strict CSP; Docker watching off; the server starts on its own only in the office folder.
 - **External requests:** Google Fonts, location services and sunrise-sunset.org removed; the premium office removed.
