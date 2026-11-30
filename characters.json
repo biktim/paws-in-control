@@ -1,6 +1,6 @@
 {
   "project": "Paws in Control",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "updated": "2026-11-27",
   "about": {
     "tr": "Ana referans dosyası budur; CHARACTERS.md bu dosyadan oluşturulur. İsteyen geliştirebilir: haritadaki tüm odalar dolu (yeni bir karakter yeni bir oda ister), karakterlere istenirse skill eklenebilir (geliştiricilere kalmış) ve dileyen, dilediği yardımcı karakteri ekleyerek kadroyu genişletebilir.",

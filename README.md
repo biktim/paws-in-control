@@ -4,7 +4,7 @@
 
 *Dedicated to my cats Voon, Batman and Maya.* 🐾
 
-**Version 1.0.1.** This is the first public release. Fork it, change it, make it yours.
+**Version 1.1.0.** The first public release was 1.0.1. Fork it, change it, make it yours.
 
 🇹🇷 [Türkçe README](README.tr.md) · 📖 [10 real scenarios](EXAMPLES.md) · 🛠 [Setup guide](SETUP.md) · 🔒 [Security](SECURITY.md)
 
@@ -128,7 +128,7 @@ In **Live** mode agents stay at their desks by default. Now and then they take s
 | [README.tr.md](README.tr.md) | [README.md](README.md) |
 | [SETUP.tr.md](SETUP.tr.md) | [SETUP.md](SETUP.md) |
 | [ORNEKLER.md](ORNEKLER.md) | [EXAMPLES.md](EXAMPLES.md) |
-| [CHARACTERS.md](CHARACTERS.md) (TR + EN, v1.0.1) · [characters.json](characters.json) | [CHARACTERS.md](CHARACTERS.md#english) |
+| [CHARACTERS.md](CHARACTERS.md) (TR + EN, v1.1.0) · [characters.json](characters.json) | [CHARACTERS.md](CHARACTERS.md#english) |
 | [office-template/ANAYASA.md](office-template/ANAYASA.md) | [docs/en/CONSTITUTION.md](docs/en/CONSTITUTION.md) |
 | [office-template/CLAUDE.md](office-template/CLAUDE.md) | [docs/en/CLAUDE.md](docs/en/CLAUDE.md) |
 | [blender/README.md](blender/README.md) | [docs/en/BLENDER.md](docs/en/BLENDER.md) |
@@ -141,7 +141,7 @@ Each release is checked on a clean install: plugin validation, 52 gate cases, 42
 
 ## Contributing
 
-Version 1.0.1 is a starting point. Anyone who wants to take it further is welcome: new rooms and skills, more languages, real-Blender testing, better figures. Open an issue or a pull request.
+Version 1.1.0 is a starting point. Anyone who wants to take it further is welcome: new rooms and skills, more languages, real-Blender testing, better figures. Open an issue or a pull request.
 
 ## Credits and notes
 

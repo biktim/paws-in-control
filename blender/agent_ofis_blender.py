@@ -1,5 +1,5 @@
 """
-Paws in Control — Blender betiği (v1.0.1)
+Paws in Control — Blender betiği (v1.1.0)
 ==================================
 Ofisin 3D modelini Blender'ın kendi araçlarıyla, sıfırdan kurar:
   • Maket   : mandala ofis (odalar, duvarlar, masalar, yin-yang bahçe, yürüyüş halkası, yollar, 640 ağaç, çalılar, fenerler, banklar)

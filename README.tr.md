@@ -4,7 +4,7 @@
 
 *Kedilerim Voon, Batman ve Maya'ya ithafen.* 🐾
 
-**Sürüm 1.0.1.** İlk açık sürüm. Çatalla, değiştir, kendine göre geliştir.
+**Sürüm 1.1.0.** İlk açık sürüm 1.0.1 idi. Çatalla, değiştir, kendine göre geliştir.
 
 🇬🇧 [English README](README.md) · 📖 [10 gerçek senaryo](ORNEKLER.md) · 🛠 [Kurulum ve kullanım](SETUP.tr.md) · 🔒 [Güvenlik](SECURITY.md)
 
@@ -128,7 +128,7 @@ Gerçek çıktılarıyla on senaryo: [ORNEKLER.md](ORNEKLER.md).
 | [README.tr.md](README.tr.md) | [README.md](README.md) |
 | [SETUP.tr.md](SETUP.tr.md) | [SETUP.md](SETUP.md) |
 | [ORNEKLER.md](ORNEKLER.md) | [EXAMPLES.md](EXAMPLES.md) |
-| [CHARACTERS.md](CHARACTERS.md) (TR + EN, v1.0.1) · [characters.json](characters.json) | [CHARACTERS.md](CHARACTERS.md#english) |
+| [CHARACTERS.md](CHARACTERS.md) (TR + EN, v1.1.0) · [characters.json](characters.json) | [CHARACTERS.md](CHARACTERS.md#english) |
 | [office-template/ANAYASA.md](office-template/ANAYASA.md) | [docs/en/CONSTITUTION.md](docs/en/CONSTITUTION.md) |
 | [office-template/CLAUDE.md](office-template/CLAUDE.md) | [docs/en/CLAUDE.md](docs/en/CLAUDE.md) |
 | [blender/README.md](blender/README.md) | [docs/en/BLENDER.md](docs/en/BLENDER.md) |
@@ -141,7 +141,7 @@ Her sürüm temiz bir kurulumda kontrol edilir: eklenti doğrulaması, 52 kapı 
 
 ## Katkı
 
-Sürüm 1.0.1 bir başlangıç noktası. İsteyen geliştirir: yeni odalar ve skill'ler, başka diller, gerçek Blender testi, daha iyi figürler. Bir issue ya da pull request aç.
+Sürüm 1.1.0 bir başlangıç noktası. İsteyen geliştirir: yeni odalar ve skill'ler, başka diller, gerçek Blender testi, daha iyi figürler. Bir issue ya da pull request aç.
 
 ## Emeği geçenler ve notlar
 
