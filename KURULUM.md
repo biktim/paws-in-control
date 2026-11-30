@@ -8,7 +8,7 @@ Claude Code için, **yalnızca senin bilgisayarında çalışan**, Türkçe bir 
 | Klasör | Ne işe yarar |
 | --- | --- |
 | `plugin/` | Claude Code eklentisi: yerel sunucu, kapı nöbetçisi, onay sistemi, şifreli kasa, arşiv, hazır derlenmiş 3D arayüz |
-| `ofis-sablonu/` | Senin ofis klasörün: 28 karakter agent'ı (+ ana Claude), ayarlar, `CLAUDE.md`, `ANAYASA.md` (Huzur Anayasası), `ArGe/`, `araclar/` (terapi, divan, gizli oda, kasa), `zamanlayici/` (kripto, haftalık toplantı) |
+| `ofis-sablonu/` | Senin ofis klasörün: 32 karakter agent'ı (+ ana Claude), ayarlar, `CLAUDE.md`, `ANAYASA.md` (Huzur Anayasası), `ArGe/`, `araclar/` (terapi, divan, gizli oda, kasa), `zamanlayici/` (kripto, haftalık toplantı) |
 | `app/` | 3D arayüzün kaynak kodu (incelemek ya da yeniden derlemek istersen) |
 | `ORNEKLER.md` · `EXAMPLES.md` | Gerçek çıktılarıyla 10 senaryo (Türkçe ve İngilizce) |
 | `README.md` · `README.tr.md` · `SECURITY.md` · `docs/` | GitHub için tanıtım, güvenlik notları ve rehber sitesi; `docs/en/` Türkçe belgelerin İngilizce çevirileri |
@@ -104,7 +104,7 @@ dosya tarayıcıda hazırlanır, yalnızca bu bilgisayara iner. Bütün kadroyu 
 | 7 | 🌿 **Balkon** · Kapı (Dwight Schrute) · **Lobi** (Pam Beesly) · 🛋 **Divan Odası** (Sigmund Freud) · ⚽ **Moral Odası** (Ted Lasso) |
 | güney ucu | **Giriş holü** (ana kapı) |
 
-- **29 karakter, herkesin kendi odası; hiyerarşi yok.** Ünvanlar yalnızca roldür. ★ anahtar roller (kediler, Max, Duke, Atatürk,
+- **33 karakter, herkesin kendi odası; hiyerarşi yok.** Ünvanlar yalnızca roldür. ★ anahtar roller (kediler, Max, Duke, Atatürk,
   John Wick, Joker, Batman, Lucius, Mr. Robot, Buddha, Giles) rütbe değil, yalnızca gerektiğinde onay ve koordinasyon içindir.
 - **Huzur Anayasası** ofiste `ANAYASA.md` olarak durur; bir anlaşmazlıkta ilk açılacak kaynak odur. Özü: önce huzur, temelde saygı.
 - **Baş Koruyucular:** üç kedi (Duman, Tarçın, Pamuk) ofisin korkulukları ve tuzak kurucularıdır; köpekler **Max ile Duke** John

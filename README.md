@@ -10,7 +10,7 @@
 
 ![Paws in Control preview](docs/img/preview.jpg)
 
-Seen from above, the office is a mandala with a yin-yang garden at its heart: the west half belongs to Batman, the east half to Joker. 30 characters each have a room, a job, a teammate and a weakness. There is no hierarchy; peace comes first, and the owner approves every action.
+Seen from above, the office is a mandala with a yin-yang garden at its heart: the west half belongs to Batman, the east half to Joker. 33 characters each have a room, a job, a teammate and a weakness. There is no hierarchy; peace comes first, and the owner approves every action.
 
 It is a Claude Code plugin. Each character is a subagent; a gate hook checks every tool call before it runs; a local page draws the office in 3D and shows who is doing what, live.
 
@@ -47,6 +47,7 @@ It is a Claude Code plugin. Each character is a subagent; a gate hook checks eve
 
 Management: Atatürk (principles), John Wick (manager), Leslie Knope (projects), Pam Beesly (inbox drafts), Rupert Giles (archive).
 Security and tech: Batman, Lucius Fox, Mr. Robot, Dwight Schrute, The Watcher, Gilfoyle, Dinesh, Sherlock Holmes (verifies reports).
+Insight and decisions: Dr. House (root cause), Doctor Strange (what-if simulation, desk in the Manager's room), Billy Beane (options and experiments). They only write reports and drafts.
 Specialists: Harvey Specter (legal), Oscar Martinez (accounting), Gordon Gekko (crypto, paper only), Toby (HR), Kelly (social), Dalí (art), Ms. Frizzle (courses), Rick and Morty (R&D).
 Care and cheer: Molly Weasley (listens only), Freud, Buddha, Ted Lasso, Randy Marsh, Scott Pilgrim, Samwise, Joker, the cats Duman, Tarçın and Pamuk, the dogs Max and Duke.
 
@@ -115,7 +116,7 @@ In **Live** mode agents stay at their desks by default. Now and then they take s
 | Folder | Contents |
 |---|---|
 | `plugin/` | The Claude Code plugin: hooks, the gate, the local server, commands and the built 3D page (`plugin/ui`) |
-| `ofis-sablonu/` | The office template: 30 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
+| `ofis-sablonu/` | The office template: 32 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
 | `app/` | Source of the 3D page (React + react-three-fiber). `npm install && npm run build` rebuilds `plugin/ui` |
 | `blender/` | Blender script and its guide |
 | `docs/` | The guide site (works as GitHub Pages: Settings → Pages → `main` / `docs`) |
@@ -136,7 +137,7 @@ The office itself runs on the Turkish files; the English ones are faithful trans
 
 ## Tests
 
-Each release is checked on a clean install: plugin validation, 52 gate cases, 42 alarm-severity cases, vault tests, room reachability for all 30 desks, the ten scenarios in [EXAMPLES.md](EXAMPLES.md) through the real hook, and a headless-browser run that must show 0 external requests and 0 page errors.
+Each release is checked on a clean install: plugin validation, 52 gate cases, 42 alarm-severity cases, vault tests, room reachability for all 33 desks, the ten scenarios in [EXAMPLES.md](EXAMPLES.md) through the real hook, and a headless-browser run that must show 0 external requests and 0 page errors.
 
 ## Contributing
 
