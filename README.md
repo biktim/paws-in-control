@@ -6,7 +6,7 @@
 
 **Version 1.0.1.** This is the first public release. Fork it, change it, make it yours.
 
-🇹🇷 [Türkçe README](README.tr.md) · 📖 [10 real scenarios](EXAMPLES.md) · 🛠 [Setup guide](docs/en/SETUP.md) · 🔒 [Security](SECURITY.md)
+🇹🇷 [Türkçe README](README.tr.md) · 📖 [10 real scenarios](EXAMPLES.md) · 🛠 [Setup guide](SETUP.md) · 🔒 [Security](SECURITY.md)
 
 ![Paws in Control preview](docs/img/preview.jpg)
 
@@ -71,7 +71,7 @@ You need [Claude Code](https://claude.com/claude-code) and Node.js 18+. Nothing 
 
 ```bash
 git clone https://github.com/biktim/paws-in-control.git ~/AgentOfisPaket
-cp -r ~/AgentOfisPaket/ofis-sablonu ~/AgentOfis          # your office folder
+cp -r ~/AgentOfisPaket/office-template ~/AgentOfis          # your office folder
 
 claude plugin marketplace add ~/AgentOfisPaket
 claude plugin install paws-in-control@paws-in-control
@@ -84,7 +84,7 @@ cd ~/AgentOfis && claude
 
 The office opens in your browser. Switch to **Live** in the right panel. Add `?lang=en` to the address for English labels (the interface is Turkish first).
 
-Windows steps (PowerShell), optional settings and everyday use are in the [setup guide](docs/en/SETUP.md) (Turkish original: [KURULUM.md](KURULUM.md)).
+Windows steps (PowerShell), optional settings and everyday use are in the [setup guide](SETUP.md) (Turkish original: [SETUP.tr.md](SETUP.tr.md)).
 
 ## Things to try
 
@@ -116,7 +116,7 @@ In **Live** mode agents stay at their desks by default. Now and then they take s
 | Folder | Contents |
 |---|---|
 | `plugin/` | The Claude Code plugin: hooks, the gate, the local server, commands and the built 3D page (`plugin/ui`) |
-| `ofis-sablonu/` | The office template: 32 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
+| `office-template/` | The office template: 32 agent files, `CLAUDE.md`, the constitution (`ANAYASA.md`), helper scripts |
 | `app/` | Source of the 3D page (React + react-three-fiber). `npm install && npm run build` rebuilds `plugin/ui` |
 | `blender/` | Blender script and its guide |
 | `docs/` | The guide site (works as GitHub Pages: Settings → Pages → `main` / `docs`) |
@@ -126,11 +126,11 @@ In **Live** mode agents stay at their desks by default. Now and then they take s
 | Türkçe (original) | English |
 |---|---|
 | [README.tr.md](README.tr.md) | [README.md](README.md) |
-| [KURULUM.md](KURULUM.md) | [docs/en/SETUP.md](docs/en/SETUP.md) |
+| [SETUP.tr.md](SETUP.tr.md) | [SETUP.md](SETUP.md) |
 | [ORNEKLER.md](ORNEKLER.md) | [EXAMPLES.md](EXAMPLES.md) |
-| [KARAKTERLER.md](KARAKTERLER.md) (TR + EN, v1.0.1) · [characters.json](characters.json) | [KARAKTERLER.md](KARAKTERLER.md#english) |
-| [ofis-sablonu/ANAYASA.md](ofis-sablonu/ANAYASA.md) | [docs/en/CONSTITUTION.md](docs/en/CONSTITUTION.md) |
-| [ofis-sablonu/CLAUDE.md](ofis-sablonu/CLAUDE.md) | [docs/en/CLAUDE.md](docs/en/CLAUDE.md) |
+| [CHARACTERS.md](CHARACTERS.md) (TR + EN, v1.0.1) · [characters.json](characters.json) | [CHARACTERS.md](CHARACTERS.md#english) |
+| [office-template/ANAYASA.md](office-template/ANAYASA.md) | [docs/en/CONSTITUTION.md](docs/en/CONSTITUTION.md) |
+| [office-template/CLAUDE.md](office-template/CLAUDE.md) | [docs/en/CLAUDE.md](docs/en/CLAUDE.md) |
 | [blender/README.md](blender/README.md) | [docs/en/BLENDER.md](docs/en/BLENDER.md) |
 
 The office itself runs on the Turkish files; the English ones are faithful translations for reading.
