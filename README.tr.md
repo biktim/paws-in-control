@@ -6,7 +6,7 @@
 
 **Sürüm 1.0.1.** İlk açık sürüm. Çatalla, değiştir, kendine göre geliştir.
 
-🇬🇧 [English README](README.md) · 📖 [10 gerçek senaryo](ORNEKLER.md) · 🛠 [Kurulum ve kullanım](KURULUM.md) · 🔒 [Güvenlik](SECURITY.md)
+🇬🇧 [English README](README.md) · 📖 [10 gerçek senaryo](ORNEKLER.md) · 🛠 [Kurulum ve kullanım](SETUP.tr.md) · 🔒 [Güvenlik](SECURITY.md)
 
 ![Paws in Control önizleme](docs/img/preview.jpg)
 
@@ -71,7 +71,7 @@ Sol alttaki düğmeler aynı işi fareyle yapar: bir düğmeye basılı tut. Pat
 
 ```bash
 git clone https://github.com/biktim/paws-in-control.git ~/AgentOfisPaket
-cp -r ~/AgentOfisPaket/ofis-sablonu ~/AgentOfis          # senin ofis klasörün
+cp -r ~/AgentOfisPaket/office-template ~/AgentOfis          # senin ofis klasörün
 
 claude plugin marketplace add ~/AgentOfisPaket
 claude plugin install paws-in-control@paws-in-control
@@ -84,7 +84,7 @@ cd ~/AgentOfis && claude
 
 Ofis tarayıcıda açılır. Sağdaki panelde **Live**'a geç.
 
-Windows adımları (PowerShell), isteğe bağlı ayarlar ve günlük kullanım [KURULUM.md](KURULUM.md)'de.
+Windows adımları (PowerShell), isteğe bağlı ayarlar ve günlük kullanım [SETUP.tr.md](SETUP.tr.md)'de.
 
 ## Denenecekler
 
@@ -116,7 +116,7 @@ Gerçek çıktılarıyla on senaryo: [ORNEKLER.md](ORNEKLER.md).
 | Klasör | İçinde |
 |---|---|
 | `plugin/` | Claude Code eklentisi: kancalar, kapı, yerel sunucu, komutlar ve derlenmiş 3D sayfa (`plugin/ui`) |
-| `ofis-sablonu/` | Ofis şablonu: 29 agent dosyası, `CLAUDE.md`, anayasa (`ANAYASA.md`), yardımcı betikler |
+| `office-template/` | Ofis şablonu: 29 agent dosyası, `CLAUDE.md`, anayasa (`ANAYASA.md`), yardımcı betikler |
 | `app/` | 3D sayfanın kaynağı (React + react-three-fiber). `npm install && npm run build` ile `plugin/ui` yeniden derlenir |
 | `blender/` | Blender betiği ve kılavuzu |
 | `docs/` | Rehber sitesi (GitHub Pages olarak çalışır: Settings → Pages → `main` / `docs`) |
@@ -126,11 +126,11 @@ Gerçek çıktılarıyla on senaryo: [ORNEKLER.md](ORNEKLER.md).
 | Türkçe (asıl) | English |
 |---|---|
 | [README.tr.md](README.tr.md) | [README.md](README.md) |
-| [KURULUM.md](KURULUM.md) | [docs/en/SETUP.md](docs/en/SETUP.md) |
+| [SETUP.tr.md](SETUP.tr.md) | [SETUP.md](SETUP.md) |
 | [ORNEKLER.md](ORNEKLER.md) | [EXAMPLES.md](EXAMPLES.md) |
-| [KARAKTERLER.md](KARAKTERLER.md) (TR + EN, v1.0.1) · [characters.json](characters.json) | [KARAKTERLER.md](KARAKTERLER.md#english) |
-| [ofis-sablonu/ANAYASA.md](ofis-sablonu/ANAYASA.md) | [docs/en/CONSTITUTION.md](docs/en/CONSTITUTION.md) |
-| [ofis-sablonu/CLAUDE.md](ofis-sablonu/CLAUDE.md) | [docs/en/CLAUDE.md](docs/en/CLAUDE.md) |
+| [CHARACTERS.md](CHARACTERS.md) (TR + EN, v1.0.1) · [characters.json](characters.json) | [CHARACTERS.md](CHARACTERS.md#english) |
+| [office-template/ANAYASA.md](office-template/ANAYASA.md) | [docs/en/CONSTITUTION.md](docs/en/CONSTITUTION.md) |
+| [office-template/CLAUDE.md](office-template/CLAUDE.md) | [docs/en/CLAUDE.md](docs/en/CLAUDE.md) |
 | [blender/README.md](blender/README.md) | [docs/en/BLENDER.md](docs/en/BLENDER.md) |
 
 Ofis Türkçe dosyalarla çalışır; İngilizceler okumak için birebir çevirilerdir.
